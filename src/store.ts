@@ -4,7 +4,7 @@ import {profiles, initial,score,type Invite} from './core/model'
 
 export function seed(index:number){
  const [,,, ,income,expense,savings,budget,cover]=profiles[index]
- return {values:[income,expense,savings,0,cover,2,10,5],budget:Number(budget),plan:1,ids:[...initial],invite:null as Invite|null,assist:true,issued:false,callback:'',review:'',sessions:0,step:0,start:0,seconds:0,helped:[] as number[],wrong:false,hint:false,events:[{title:'Family review completed|परिवार की समीक्षा पूरी',value:score(initial),time:'12 Nov 2026'}]}
+ return {values:[income,expense,savings,0,cover,2,10,5],budget:Number(budget),plan:1,ids:[...initial],invite:null as Invite|null,compared:false,started:false,reminder:false,support:false,paid:false,assist:true,issued:false,callback:'',review:'',sessions:0,step:0,start:0,seconds:0,helped:[] as number[],wrong:false,hint:false,events:[{title:'Family review completed|परिवार की समीक्षा पूरी',value:score(initial),time:'12 Nov 2026'}]}
 }
 export type Account=ReturnType<typeof seed>
 type State={index:number,accounts:Account[],hi:boolean,dark:boolean,small:boolean,tour:number,pilot:number[],actual:string[],backup:Account|null}
