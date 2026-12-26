@@ -29,11 +29,14 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/standalone.mjs",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "preview": "vite preview"
+  },
+  "optionalDependencies": {
+    "react-router-dom": "^7.9.5"
   }
 }
