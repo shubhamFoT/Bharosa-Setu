@@ -5,7 +5,7 @@ import {runway,score,groups,checks,access} from '../core/model'
 import {Link,actions,stages,routes,Title} from '../ui'
 export function Ring(){
  const {a}=useApp(),n=score(a.ids)
- return <div className="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" strokeWidth="9"/><motion.circle cx="50" cy="50" r="43" stroke="#008abd" fill="none" strokeLinecap="round" strokeWidth="9" initial={{pathLength:0}} animate={{pathLength:n/100}} transition={{duration:.65}}/></svg><b>{n}<small>/100</small></b></div>
+ return <div className="meter"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" strokeWidth="9"/><motion.circle cx="50" cy="50" r="43" stroke="#008abd" fill="none" strokeLinecap="round" strokeWidth="9" initial={{pathLength:0}} animate={{pathLength:n/100}} transition={{duration:.65}}/></svg><b>{n}<small>/100</small></b></div>
 }
 export function Band(){
  const {t,a}=useApp()

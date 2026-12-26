@@ -8,7 +8,7 @@ export function seed(index:number){
 }
 export type Account=ReturnType<typeof seed>
 type State={index:number,accounts:Account[],hi:boolean,dark:boolean,small:boolean,tour:number,pilot:number[],actual:string[],backup:Account|null}
-const defaults=():State=>({index:0,accounts:profiles.map((_,i)=>seed(i)),hi:false,dark:false,small:false,tour:-1,pilot:[200,45,55,50000,120,30,20,80],actual:['',''],backup:null})
+const defaults=():State=>({index:0,accounts:profiles.map((_,i)=>seed(i)),hi:false,dark:false,small:false,tour:-1,pilot:[200,45,55,50000,120,30,20,80,300,60,160,128],actual:['',''],backup:null})
 export const useStore=create<State>()(persist(defaults,{name:'bharosa-v1'}))
 export const set=useStore.setState
 export function reset(){set(defaults())}
@@ -19,7 +19,7 @@ export function patch(changes:Partial<Account>,title='',awards:number[]=[]){
  return {accounts:s.accounts.map(b=>a===b?{...a,...changes,ids,events}:b)}
  })
 }
-export function current(){let s=useStore.getState();return s.accounts[s.index]}
+export function current(){const s=useStore.getState();return s.accounts[s.index]}
 export function invite(member=0,hi=true,policy=true,docs=true,money=false,days=7){
  patch({invite:{member,hi,policy,docs,money,status:'pending',token:crypto.randomUUID().slice(0,8),expires:Date.now()+days*86400000}},'Invitation created|निमंत्रण बना')
 }
@@ -37,7 +37,7 @@ export function answer(choice:number){
 }
 export function finish(){
  const {step,sessions,start}=current()
- if(step===4)patch({step:5,sessions:sessions+1,seconds:Math.round((Date.now()-start)/1000)},'Practice completed|अभ्यास पूरा',sessions?[19]:[])
+ if(step===4)patch({step:5,sessions:sessions+1,seconds:Math.round((Date.now()-start)/1000)},'Practice completed|अभ्यास पूरा')
 }
 export function useApp(){
  const s=useStore(),a=s.accounts[s.index]

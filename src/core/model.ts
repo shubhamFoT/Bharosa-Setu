@@ -15,7 +15,7 @@ export const checks=[
 'Locate nomination record|नामांकन खोजें','Check name|नाम जाँचें','Check relationship|रिश्ता जाँचें','Review formal change process|बदलाव की प्रक्रिया समझें',
 'Identify family contacts|संपर्क जानें','Discuss policy location|पॉलिसी का स्थान बताएँ','Identify death certificate|मृत्यु प्रमाण पत्र पहचानें','Family confirms policy review|परिवार पॉलिसी की पुष्टि करे',
 'Save reference|संदर्भ रखें','Locate sample folder|फ़ोल्डर खोजें','Locate help desk|सहायता खोजें','Find claims menu|क्लेम मेनू खोजें',
-'Read practice introduction|परिचय पढ़ें','Choose claims service|क्लेम सेवा चुनें','Choose correct document|सही दस्तावेज़ चुनें','Complete a second rehearsal|दोबारा अभ्यास पूरा करें']
+'Read practice introduction|परिचय पढ़ें','Choose claims service|क्लेम सेवा चुनें','Choose correct document|सही दस्तावेज़ चुनें','Review practice summary|अभ्यास सारांश की समीक्षा']
 export const initial=[0,1,2,4,5,6,7,8,9,12,13,14,16]
 export const score=(ids:number[])=>new Set(ids).size*5
 export function runway(savings:number,expenses:number){
