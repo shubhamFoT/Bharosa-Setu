@@ -1,0 +1,36 @@
+name: Publish approved Pages build
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: I have permission to publish this build
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: inputs.approved
+    uses: ./.github/workflows/verify.yml
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install
+      - run: node -p "require.resolve('react-router-dom')"
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
