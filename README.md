@@ -1,21 +1,20 @@
-# Bharosa Setu
+# Bharosa Setu 1.3 · Family Safety Drill
 
-**From the first salary to a financially prepared family.**
+**Papa is the nominee. Could he find the policy and start a claim on his own?**
 
 Team Hope-Insured · Faculty of Technology, University of Delhi · SBI Life IdeationX 3.0
 
-How can a first earner start protection, keep up with premiums and prepare their family to claim? This independent concept explores a possible SBI Life Smart Care integration. Open **Start Guided Demo** to follow Aarav from an employer invitation through a delayed salary to his father's first Hindi practice session.
+An independent Smart Care concept for first earners and parents. A voluntary drill helps families practise together while everyone is available. No insurance purchase, quote or document upload is required.
 
-![Desktop dashboard](docs/screenshots/dashboard-1440.png)
+![Family Safety Drill](docs/screenshots/01_homepage.png)
 
-[Mobile](docs/screenshots/dashboard-390.png) · [Tablet](docs/screenshots/dashboard-768.png) · [Hindi mobile](docs/screenshots/mobile-hi.png) · [Parent experience](docs/screenshots/papa.png)
+[Mobile comparison for slides](docs/screenshots/11_comparison.png) · [90-second walkthrough](docs/DEMO_SCRIPT.md) · [Recovery](docs/WSL_RECOVERY.md) · [Verification](docs/VERIFICATION.md)
 
-| Customer action | Working demonstration |
-| --- | --- |
-| Explore cover | Change income, expenses and savings. Compare three illustrations and separately consent to a callback or mock onboarding. |
-| Keep cover on track | Jump to an existing policy, compare payday with the due date, opt into a reminder, request help or simulate an on-time payment. |
-| Prepare my family | Choose what to share, switch roles, accept in Hindi and practise finding Claims and identifying a death certificate. |
-| Pilot Analytics | Adjust acquisition, payment and day-30 scenarios. Test costs and negative outcomes separately. |
+1. Choose the exploration path. Invite Papa, change roles and let him accept, defer or decline. Practise with a sample file, identify and enter its reference and start a simulated claim.
+2. With existing cover, choose a storage location and have the nominee confirm independent retrieval. Keep logins private.
+3. Use Annual Family Check to revisit changes and practise again. The dashboard reports tasks and assistance without points.
+
+The insurance tools retain the calculator, employer invitation, protection comparison, Pehla Kavach, premium management and Family Passport. Pilot Analytics includes two separate simulated experiments and anonymous local feedback.
 
 ## Run locally
 

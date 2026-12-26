@@ -1,14 +1,9 @@
-# Business assumptions
+# Business decisions
 
-The insurer would fund education and assisted servicing. Employer invitations could introduce voluntary exploration. Requests measure interest. Only a separate authorised issuance system could establish real conversions.
+All figures below are editable competition assumptions, unrelated to actual insurer costs, revenue or performance.
 
-| Simulation | Assumption | Output |
-| --- | --- | --- |
-| Leads | 60 consented requests among 300 starts | 20% |
-| Premium continuity | 128 simulated on-time payments among 160 due | 80% |
-| Learning | 100 intervention pairs × (55% − 45%) | 10 additional successes |
-| Incremental programme spending | ₹50,000 / 10 | ₹5,000 per additional successful nominee |
-| Support | (30 − 20 calls per 100) × 100 / 100 × ₹120 | ₹1,200 illustrative saving |
-| Retention | 80% of 100 intervention pairs | 80 assumed retained pairs |
+A uses 1,000 assigned visitors per arm. Standard has 80 unique seven-day quote requests at ₹40,000 total spend. Optional drill has 100 at ₹46,000. Rates are 8% and 10%. Subtraction gives +2 percentage points. Relative difference is 100 × (10/8 − 1) = 25%. Cost per quote is spend divided by requests, ₹500 versus ₹460. Incremental spend divided by extra requests is ₹300. At an assumed 30% quote-to-application conversion, expected applications are 24 versus 30. The 230 assumed drill acceptances are separate. Local requests are idempotent per profile.
 
-A zero denominator is unavailable. A zero or negative improvement has no meaningful cost per additional success. Negative call savings indicate extra spending. Call savings are separate from the cost numerator. With ten additional successes, spending ±20% gives ₹4,000–₹6,000 per additional success. Retention, contact costs and rates are independent scenarios. There is no demonstrated effect on persistency, premium collections, claims outcomes, profit or revenue.
+B assumes 45 and 55 independent completions per 100. ₹50,000 extra programme spending / 10 additional successes = ₹5,000 each. A ±20% cost range gives ₹4,000–6,000. Support costs separately use 30 versus 20 calls at ₹120 each. A zero denominator or nonpositive extra successes gives N/A for marginal costs.
+
+Expansion criteria are proposed only. Require a higher quote rate, no increase in cost per quote, improved independent completion, and verified privacy and accessibility safeguards. Simulated switches cannot replace review. Neither engagement nor quote volume implies revenue or renewal improvements.

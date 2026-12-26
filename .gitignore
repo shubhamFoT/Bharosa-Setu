@@ -4,3 +4,5 @@ dist
 *.bundle
 test-results
 playwright-report
+
+Bharosa-Setu-v1.3*.zip

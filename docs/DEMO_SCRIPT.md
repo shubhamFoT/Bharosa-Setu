@@ -1,16 +1,15 @@
-# A 90-second walkthrough
+# 90-second Family Safety Drill
 
-Select **Start Guided Demo**. Use Next or the right arrow to advance. Previous and the left arrow revisit checkpoints. Escape or the cross exits. Restart returns to the opening. Finish restores the previous household. Reset Demo clears everything after confirmation. No timer advances a step.
+Use Start Guided Demo, Next and Previous or arrow keys. Escape or Skip demo restores the previous household. Restart repeats the story. Reset clears simulated progress. The guide reconstructs fictional checkpoints and never contributes trial observations.
 
-| Seconds | Presenter action |
+| Seconds | Show |
 | --- | --- |
-| 0–10 | Introduce Aarav and the question of starting protection, keeping premiums on track and preparing his parents. Show the employer invitation. |
-| 10–22 | Divide ₹60,000 by ₹15,000. Compare cover within ₹800. The employer receives no answers. |
-| 22–32 | Tick the optional adviser consent and request one call. There is still no new policy. |
-| 32–45 | Jump to existing cover. ₹600 is due on 15 December and salary arrives on 20 December. Choose the 14 December reminder and request support. |
-| 45–58 | Show Family Passport. Next simulates a Hindi invitation for Papa with policy and folder access. As Rajesh, check the consent box and press स्वीकार करें. |
-| 58–73 | Show the Hindi screen. Advance through the case. Select क्लेम, then बैंक विवरण. The score rises to 75 and stays there on the error. Show Setu Assist. |
-| 73–82 | Choose मृत्यु प्रमाण पत्र. Review the checklist and show 85 on return to Aarav. |
-| 82–90 | Compare the three pilot denominators and the proposed 45% to 55% scenario. Finish. |
+| 0–12 | Introduce Aarav. Papa is the nominee. Could he find the policy and start a claim on his own? |
+| 12–25 | Explain the voluntary fire-drill analogy. Open sample policy 4172 before any purchase. |
+| 25–38 | Invite Papa. Switch to Hindi. As Papa tick consent and choose स्वीकार करें. He can also pause or decline. |
+| 38–55 | Find जीवन पॉलिसी.pdf, identify 4172, choose क्लेम, enter 4172 and start practice. |
+| 55–65 | Show milestones, elapsed time and assistance. The walkthrough is assisted. A manual attempt can be independent. Show optional quote and exit. |
+| 65–78 | Agree on an issued-copy location. Review annual changes and repeat preference. |
+| 78–90 | Compare seven-day acquisition with independent day-30 preparedness. Both are simulations. |
 
-The guide reconstructs scripted answers on Next for repeatability. In manual mode, the user must supply every answer. Hints and retries mark the question assisted. Both modes stay outside the formal day-30 evaluation.
+Use manual mode for an uninterrupted, timed attempt. The slide images show automated interactions with that mode.

@@ -1,18 +1,15 @@
-# Proposed 90-day pilot
+# Two independent experiments
 
-Delhi and Jaipur. No fieldwork or measured results are represented. The dashboard starts with blank manual result fields. Changing a simulated input never populates actuals.
+Proposed 90 days in Delhi and Jaipur. No field results. Obtain ethics and privacy review, multilingual consent and accessible alternatives before recruitment.
 
-| Population | Denominator | Numerator |
-| --- | --- | --- |
-| Voluntary acquisition | Unique first earners beginning exploration | People with a separately consented callback request |
-| Premium monitoring | Existing premiums falling due in the observation window | Simulated payments on or before the contractual date |
-| Randomised learning study | All assigned nominees in each arm | Both tasks independently correct on day 30 |
+## A · Acquisition
 
-Recruit 200 consenting existing policyholder–nominee pairs separately from leads. Stratify randomisation by city and preferred language. Allocate 100 to standard onboarding and 100 to standard onboarding plus family practice. Confirm baseline comparability and pre-register analysis. Avoid cross-arm practice contamination.
+Assign uninsured Gen Z adult first earners once before discovery. Keep products, price, presentation and consented quote access identical. Offer an optional drill only in intervention. Count each assigned visitor requesting a quote within seven days once. Divide by everyone assigned in that arm, including refusals and non-completers. Separately report acceptance, applications and costs. The app previews both variants and models aggregate counts.
 
-- Day 0. Record consent and baseline. Explain the option to withdraw without losing service.
-- Days 1–29. Track invitation acceptance, participation, service calls, mistakes and opt-outs. Only the intervention group receives extra practice.
-- Day 30. Use a fresh equivalent case, translated consistently. Disable assistance, coaching, hints and retries. A blinded assessor records the first answer to each task. Use all assigned nominees as the primary denominator, treating missing assessments as incomplete subject to approved withdrawal handling. Report attrition and sensitivity among observed cases.
-- Days 31–90. Monitor complaints, privacy incidents, costs and follow-up. Pause affected sharing and escalate any suspected privacy incident. Compare absolute percentage points with uncertainty intervals and report subgroup counts.
+## B · Preparedness
 
-The target is +10 percentage points. The 45% versus 55% illustration is hypothetical. With 100 pairs per arm this is exploratory. Commission a power calculation before a confirmatory study. The app rehearses tasks and models results. It does not randomise, collect research data or administer the blinded assessment.
+Randomise 200 consenting buyer–nominee pairs equally within city and language strata. Both arms get the same coded study copy, folder instructions, policy explanation and follow-up. Only intervention receives the drill. On day 30 give both groups equivalent fresh cases. No hints, AI, autofill or coached completion. Assessors should be blinded to arm.
+
+Count nominees independently retrieving the study copy and starting practice over all 100 assigned per arm. Predefine handling of withdrawals under approved consent rules. Report missing follow-ups, withdrawals, retrieval time, mistakes, help requests and support costs separately. Review sensitivity to missing outcomes and pause for privacy incidents.
+
+The app shows two-sided 95% Wilson intervals for independent binomial proportions and a Newcombe difference interval combining the Wilson distances in quadrature. The default difference interval includes zero. This exploratory pilot cannot establish effectiveness. Pre-register analysis and power a confirmatory study before expansion. The local test preview is separate from actual research.
