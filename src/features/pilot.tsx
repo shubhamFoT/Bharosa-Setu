@@ -1,265 +1,326 @@
-import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { economics } from '../core/model'
-import { useApp, money, set } from '../store'
-import { Field, Title } from '../ui'
-export function Pilot() {
-  const { t, pilot: v, actual, accounts } = useApp()
-  const [
-    pairs,
-    control,
-    treatment,
-    cost,
-    ,
-    ,
-    ,
-    ,
-    starts = 300,
-    leads = 60,
-    due = 160,
-    paid = 128,
-  ] = v
-  const { delta, per, saved, extra, retained } = economics(v)
-  const format = (n: number, d: number) =>
-    d ? ((100 * n) / d).toFixed(1) + '%' : '—'
-  const data = [
-    ['Standard|सामान्य', control],
-    ['Practice|अभ्यास', treatment],
-  ].map(([l, n]) => ({ name: t(String(l)), rate: n }))
-  const labels = [
-    'Existing pairs (even)|मौजूदा जोड़े (सम)',
-    'Control %|नियंत्रण %',
-    'Intervention %|अभ्यास %',
-    'Programme cost ₹|कार्यक्रम खर्च',
-    'Cost per call ₹|प्रति कॉल खर्च',
-    'Standard calls / 100|सामान्य कॉल / 100',
-    'Practice calls / 100|अभ्यास कॉल / 100',
-    'Retention %|बने रहे %',
-    'Exploration starts|खोज शुरू',
-    'Consented requests|सहमत अनुरोध',
-    'Premiums due|देय प्रीमियम',
-    'On-time simulations|समय पर अभ्यास',
-  ]
-  const metrics = [
-    'Acquisition • Requests / starts|सहमति / खोज',
-    'Retention • On time / due|समय पर / देय',
-    'Preparation • Day 30|तैयारी • दिन 30',
-  ]
+import { useState } from 'react'
+import { go, money, patch, useApp, set } from '../store'
+import { plans } from '../core/model'
+import { Link, Title, Field, Check } from '../ui'
+import { begin } from './drill'
+export function interval(x: number, n = 100) {
+  const z = 1.96,
+    p = x / n,
+    d = 1 + (z * z) / n,
+    m = (p + (z * z) / (2 * n)) / d,
+    w = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d
+  return [Math.max(0, m - w) * 100, Math.min(1, m + w) * 100]
+}
+export function metrics([n, c, i, b, k, r, s]: number[]) {
+  const diff = i - c,
+    lo = interval(s)[0],
+    hi = interval(s)[1],
+    l = interval(r)[0],
+    h = interval(r)[1]
+  return {
+    delta: (100 * diff) / n,
+    relative: c ? (100 * diff) / c : null,
+    control: c ? b / c : null,
+    treatment: i ? k / i : null,
+    extra: diff > 0 ? (k - b) / diff : null,
+    ci: [s - r - Math.hypot(s - lo, h - r), s - r + Math.hypot(hi - s, r - l)],
+  }
+}
+export function Discovery({
+  quote = false,
+  family = false,
+}: {
+  quote?: boolean
+  family?: boolean
+}) {
+  const { a, t, hi } = useApp(),
+    [ok, agree] = useState(false)
   return (
     <>
       <Title
-        title="Pilot Analytics|पायलट विश्लेषण"
-        sub="90 days · Delhi & Jaipur · Hypothetical simulation only · No research results|90 दिन · दिल्ली और जयपुर · काल्पनिक अभ्यास · शोध परिणाम नहीं"
+        title="Explore life insurance|जीवन बीमा देखें"
+        sub="Experiment A • Fictional terms • No purchase|प्रयोग A • काल्पनिक • खरीद नहीं"
       />
-      <div className="three">
-        {metrics.map((m, i) => (
-          <section key={i}>
-            <b>{t(m)}</b>
-            <strong>
-              {
-                [
-                  format(leads, starts),
-                  format(paid, due),
-                  (delta >= 0 ? '+' : '') + delta + ' pp',
-                ][i]
-              }
-            </strong>
-            <small>
-              {
-                [
-                  leads + ' / ' + starts,
-                  due ? paid + ' / ' + due : '—',
-                  control + '% → ' + treatment + '%',
-                ][i]
-              }
-            </small>
-          </section>
-        ))}
-      </div>
-      <div className="two">
-        <section id="pilot">
-          <h3>{t('Unaided completion • Both tasks|बिना मदद दोनों काम पूरे')}</h3>
-          <p>
-            {pairs}{' '}
+      {!quote && (
+        <>
+          <div className="buttons">
+            {['Standard|सामान्य', 'Optional drill|वैकल्पिक अभ्यास'].map((x, i) => (
+              <button
+                key={x}
+                className={a.arm === i ? 'primary' : 'outline'}
+                onClick={() => patch({ arm: i })}
+              >
+                {t(x)}
+              </button>
+            ))}
+          </div>
+          <div className="three">
+            {plans.map((p) => (
+              <section key={p[0]}>
+                <h3>{p[+hi]}</h3>
+                <strong>{money(p[2])}</strong>
+                {money(p[3])} / {t('month|माह')} · {p[4]} {t('years|वर्ष')}
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+      <section>
+        <h3>{t('Optional quote request|वैकल्पिक कोट अनुरोध')}</h3>
+        {!a.quote ? (
+          <Check value={ok} change={agree}>
             {t(
-              'existing policyholder–nominee pairs randomised equally|मौजूदा पॉलिसीधारक–नॉमिनी जोड़े यादृच्छिक बराबर समूहों में',
-            )}{' '}
-            · {pairs / 2} + {pairs / 2}
-          </p>
-          <span className="pill">
-            {t('Proposed target|प्रस्तावित लक्ष्य')} +10 pp
-          </span>
-          <BarChart
-            responsive
-            style={{ width: '100%', height: 200 }}
-            data={data}
+              'I agree to simulate one quote request. No contact or purchase.|एक काल्पनिक अनुरोध के लिए सहमत हूँ। कोई संपर्क या खरीद नहीं।',
+            )}
+          </Check>
+        ) : (
+          <p>{t('Request recorded once|अनुरोध दर्ज हुआ')}</p>
+        )}
+        <div className="buttons">
+          <button
+            className="outline"
+            disabled={!ok || a.quote}
+            onClick={() => patch({ quote: true }, 'Quote requested|कोट अनुरोध')}
           >
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="name" />
-            <YAxis domain={[0, 100]} />
-            <Tooltip />
-            <Bar
-              dataKey="rate"
-              name="%"
-              fill="#007dbb"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={80}
-            />
-          </BarChart>
+            {t('Request quote|कोट माँगें')}
+          </button>
+          <Link kind="outline" to={family ? 'family' : ''}>
+            {t('Exit without purchase|बिना खरीद बाहर जाएँ')}
+          </Link>
+        </div>
+      </section>
+      {!quote && a.arm === 1 && (
+        <button
+          className="primary"
+          onClick={() => {
+            patch({ acceptedDrill: true, owned: false })
+            go('practice')
+          }}
+        >
+          {t('Try the optional Family Safety Drill|परिवार अभ्यास आज़माएँ')}
+        </button>
+      )}
+    </>
+  )
+}
+const labels = [
+  'Assigned per arm|प्रति समूह',
+  'Standard quotes|सामान्य कोट',
+  'Drill arm quotes|अभ्यास समूह कोट',
+  'Standard cost ₹|सामान्य खर्च',
+  'Drill arm cost ₹|अभ्यास समूह खर्च',
+  'Control successes|नियंत्रण सफल',
+  'Intervention successes|अभ्यास सफल',
+  'Pilot extra cost ₹|अतिरिक्त खर्च',
+  'Drill acceptances|स्वीकृति',
+  'Quote → application %|आवेदन %',
+  'Support cost per call ₹|कॉल खर्च',
+  'Control calls|सामान्य कॉल',
+  'Drill calls|अभ्यास कॉल',
+]
+export function Pilot() {
+  const { t, pilot: v, accounts } = useApp(),
+    [n, c, i, , , r, s, k, x, y, u, f, g] = v,
+    m = metrics(v)
+  const [privacy, p] = useState(false),
+    [accessible, h] = useState(false)
+  const cost = (v: number | null) => (v === null ? 'N/A' : money(v))
+  const bounds = (v: number[]) => v.map((x) => x.toFixed(1)).join(' to ')
+  return (
+    <>
+      <Title
+        title="Business decisions|कारोबारी निर्णय"
+        sub="90 days · Delhi & Jaipur · Simulation only • No measured results|90 दिन · दिल्ली और जयपुर · केवल अनुमान • वास्तविक परिणाम नहीं"
+      />
+      <div className="two">
+        <section>
+          <div className="eyebrow">
+            A · {t('Customer acquisition|नए ग्राहक')}
+          </div>
+          <h2>{t('Quote requests in 7 days|7 दिन में कोट')}</h2>
+          <strong>
+            {((100 * c) / n).toFixed(1)}% → {((100 * i) / n).toFixed(1)}%
+          </strong>
+          <span className="pill">
+            {m.delta.toFixed(2)} pp ·{' '}
+            {m.relative === null
+              ? 'N/A'
+              : m.relative.toFixed(1) + '% ' + t('relative|सापेक्ष')}
+          </span>
+          <small>
+            95% CI · {bounds(interval(c, n))}% → {bounds(interval(i, n))}%
+          </small>
           <p>
+            {c} / {n} → {i} / {n} ·{' '}
             {t(
-              'Standard onboarding vs standard plus family practice. Separate from leads, payment scenarios and assisted rehearsals.|सामान्य शुरुआत बनाम परिवार अभ्यास सहित शुरुआत। अनुरोध, भुगतान और मदद वाले अभ्यास से अलग।',
+              'Unique requests / all assigned uninsured visitors|अनुरोध / सभी आवंटित आगंतुक',
             )}
           </p>
-          <h3>{t('Local demo activity|स्थानीय अभ्यास')}</h3>
           <p>
-            {t('Consented requests / starts|सहमति / शुरुआत')} ·{' '}
-            {accounts.filter((a) => a.callback).length}/
-            {accounts.filter((a) => a.started).length}
-            <br />
-            {t('On-time / due|समय पर / देय')} ·{' '}
-            {accounts.filter((a) => a.paid).length}/{accounts.length}
+            {t('Drill accepted|अभ्यास स्वीकार')} {x}/{n} ·{' '}
+            {t('Applications|आवेदन')} {(c * y) / 100} → {(i * y) / 100}
           </p>
+          <Link to="discovery">{t('Compare discovery arms|दोनों समूह देखें')}</Link>
         </section>
         <section>
-          <h3>{t('Unverified business assumptions|अपुष्ट कारोबारी अनुमान')}</h3>
-          {[
-            [
-              'Additional successful nominees|अतिरिक्त सफल नॉमिनी',
-              +extra.toFixed(2),
-            ],
-            [
-              'Cost per additional success|प्रति अतिरिक्त सफलता खर्च',
-              per === null ? 'N/A' : money(per),
-            ],
-            ['Support savings only|सिर्फ सहायता बचत', money(saved)],
-            [
-              'Retained pairs • intervention|बने रहे जोड़े • अभ्यास',
-              retained.toFixed(1),
-            ],
-          ].map(([l, n]) => (
-            <div key={l} className="item">
-              {t(String(l))}
-              <b>{n}</b>
-            </div>
-          ))}
+          <div className="eyebrow">
+            B · {t('Nominee preparedness|नॉमिनी तैयारी')}
+          </div>
+          <h2>{t('Day 30 • Independent completion|दिन 30 • स्वतंत्र परिणाम')}</h2>
+          <small>
+            {t(
+              '200 consenting pairs · Randomised 1∶1|200 सहमत जोड़े · यादृच्छिक 1∶1',
+            )}
+          </small>
+          <strong>
+            {r}% → {s}%
+          </strong>
+          <span className="pill">
+            {s - r} pp · 95% CI {bounds(m.ci)} pp
+          </span>
           <p>
             {t(
-              'Extra = arm size × rate difference. Unit cost = programme cost ÷ positive extra. Call savings = arm size × fewer calls per 100 × call cost ÷ 100. No revenue assumed.|अतिरिक्त = समूह × दर अंतर। प्रति सफलता खर्च = कुल खर्च ÷ सकारात्मक अतिरिक्त। बचत = समूह × बची कॉल दर × कॉल खर्च। आय नहीं मानी।',
+              'Exploratory • 100 pairs per arm. Same coded policy, storage instructions and follow-up. Only intervention practises.|प्रारंभिक • 100 जोड़े प्रति समूह। समान प्रति, निर्देश और जाँच। अभ्यास एक समूह में।',
             )}
           </p>
-          <h3>
-            {t('Sensitivity • Programme cost ±20%|संवेदनशीलता • लागत ±20%')}
-          </h3>
+          <small>
+            95% CI · {bounds(interval(r))}% → {bounds(interval(s))}%
+          </small>
+          <div className="buttons">
+            {['Control|नियंत्रण', 'Intervention|अभ्यास'].map((l) => (
+              <button
+                className="outline"
+                key={l}
+                onClick={() => {
+                  begin(true, t(l))
+                  go('assessment')
+                }}
+              >
+                {t(l)} · {t('Test|परीक्षा')}
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+      <div className="two">
+        <section>
+          <h3>{t('Operating costs|संचालन खर्च')}</h3>
+          {[
+            [
+              'Cost per quote|प्रति कोट',
+              cost(m.control) + ' → ' + cost(m.treatment),
+            ],
+            ['Incremental / extra quote|अतिरिक्त कोट', cost(m.extra)],
+            [
+              'Per extra nominee|अतिरिक्त नॉमिनी',
+              cost(s > r ? k / (s - r) : null),
+            ],
+            ['Support|सहायता', money(f * u) + ' → ' + money(g * u)],
+          ].map(([l, x]) => (
+            <div className="item" key={l}>
+              {t(l)}
+              <b>{x}</b>
+            </div>
+          ))}
+        </section>
+        <section>
+          <h3>{t('Expansion readiness • Proposed|विस्तार • प्रस्ताव')}</h3>
           <p>
-            {[0.8, 1, 1.2]
-              .map(
-                (k) =>
-                  money(cost * k) +
-                  ' → ' +
-                  (per === null ? 'N/A' : money(per * k)),
-              )
-              .join(' · ')}
+            {i > c ? '✓' : '—'} {t('Higher request rate|अधिक अनुरोध')}
+            <br />
+            {m.control !== null &&
+            m.treatment !== null &&
+            m.treatment <= m.control
+              ? '✓'
+              : '—'}{' '}
+            {t('No higher cost per quote|प्रति कोट खर्च न बढ़े')}
+            <br />
+            {s > r ? '✓' : '—'}{' '}
+            {t('More independent completions|अधिक स्वतंत्र परिणाम')}
           </p>
+          <Check value={privacy} change={p}>
+            {t('Assume privacy review passed|गोपनीयता जाँच मानें')}
+          </Check>
+          <Check value={accessible} change={h}>
+            {t('Assume accessibility review passed|सुलभता जाँच मानें')}
+          </Check>
+          <span className="pill">
+            {t(
+              privacy &&
+                accessible &&
+                i > c &&
+                m.control !== null &&
+                m.treatment !== null &&
+                m.treatment <= m.control &&
+                s > r
+                ? 'Scenario meets proposed criteria only|केवल अनुमान में मानदंड पूरे'
+                : 'Further review needed|समीक्षा आवश्यक',
+            )}
+          </span>
         </section>
       </div>
       <section>
-        <h3>{t('Adjust simulation|अनुमान बदलें')}</h3>
+        <h3>{t('Sensitivity • Edit assumptions|अनुमान बदलें')}</h3>
         <div className="three">
-          {labels.map((l, i) => (
+          {labels.map((l, j) => (
             <Field
               key={l}
               label={t(l)}
-              value={v[i]}
+              min={j ? 0 : 1}
               max={
                 [
-                  2000,
+                  10000,
+                  n,
+                  n,
+                  500000,
+                  500000,
                   100,
                   100,
-                  5000000,
+                  500000,
+                  n,
+                  100,
                   1000,
                   500,
                   500,
-                  100,
-                  5000,
-                  starts,
-                  5000,
-                  due,
-                ][i]
+                ][j]
               }
-              min={i ? 0 : 2}
-              onChange={(n) => {
+              value={v[j]}
+              onChange={(num) => {
                 const pilot = [...v]
-                pilot[i] = i ? n : n + (n % 2)
-                pilot[9] = Math.min(pilot[8], pilot[9])
-                pilot[11] = Math.min(pilot[10], pilot[11])
+                pilot[j] = num
+                for (const a of [1, 2, 8])
+                  pilot[a] = Math.min(pilot[a], pilot[0])
                 set({ pilot })
               }}
             />
           ))}
         </div>
-      </section>
-      <section>
-        <h3>
+        <p>
           {t(
-            'Illustrative diagnostics • Fixed assumptions|उदाहरण संकेत • तय अनुमान',
-          )}
-        </h3>
-        {[
-          'Readiness bands low to high|तैयारी स्तर कम से अधिक',
-          'Family invitation acceptance|निमंत्रण स्वीकृति',
-          'Rehearsal completion|अभ्यास पूरा',
-          'Hindi / English|हिंदी / अंग्रेज़ी',
-          'Errors • Receipt / billing menu|गलती • रसीद / भुगतान मेनू',
-          'Drop-off • Samjho → Taiyaar|हर चरण पर छूटे',
-          'Privacy incidents|गोपनीयता घटनाएँ',
-        ].map((l, i) => (
-          <div key={l} className="item">
-            {t(l)}
-            <b>
-              {
-                [
-                  '5 / 20 / 40 / 30 / 5%',
-                  '78%',
-                  '68%',
-                  '70 / 30%',
-                  '24 / 15%',
-                  '8 / 12 / 20 / 15 / 10%',
-                  '0',
-                ][i]
-              }
-            </b>
-          </div>
-        ))}
-      </section>
-      <section>
-        <h3>
+            'Extra cost per nominee at ±20% budget|±20% बजट पर प्रति नॉमिनी खर्च',
+          )}{' '}
+          ·{' '}
+          {[0.8, 1, 1.2]
+            .map((j) => cost(s > r ? (k * j) / (s - r) : null))
+            .join(' / ')}
+        </p>
+        <p>
           {t(
-            'Measured results • Manual entry only|वास्तविक परिणाम • स्वयं दर्ज करें',
+            'Illustrative B • Retrieval seconds 95 → 70, incorrect attempts 40 → 28, assistance requests 16 → 10, withdrawals 4% → 3%, missing follow-ups 6 → 5. No proof of effectiveness.|उदाहरण B • खोज सेकंड 95 → 70, गलतियाँ 40 → 28, मदद 16 → 10, वापसी 4% → 3%, अनुपस्थित 6 → 5। प्रभाव प्रमाणित नहीं।',
           )}
-        </h3>
-        {[
-          'Requests|अनुरोध',
-          'On time|समय पर',
-          'Control|नियंत्रण',
-          'Intervention|अभ्यास',
-        ].map((l, i) => (
-          <label key={l}>
-            {t(l)} %
-            <input
-              type="number"
-              placeholder="—"
-              value={actual[i] ?? ''}
-              onChange={(e) => {
-                const next = [...actual]
-                if (+e.target.value >= 0 && +e.target.value <= 100) {
-                  next[i] = e.target.value
-                  set({ actual: next })
-                }
-              }}
-            />
-          </label>
-        ))}
+        </p>
+        <small>
+          {t(
+            'Local demo only • Quotes / accepted invitations / payments|स्थानीय अभ्यास • कोट / अभ्यास / भुगतान',
+          )}{' '}
+          {accounts.filter((a) => a.quote).length} /{' '}
+          {accounts.filter((a) => a.acceptedDrill).length} /{' '}
+          {accounts.filter((a) => a.paid).length}
+        </small>
       </section>
+      <Link to="research">
+        {t('Anonymous parent feedback|गुमनाम प्रतिक्रिया')}
+      </Link>
     </>
   )
 }

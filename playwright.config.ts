@@ -8,5 +8,5 @@ export default defineConfig({
     viewport: { width: 1440, height: 1000 },
     contextOptions: { reducedMotion: 'reduce' },
   },
-  timeout: 45000,
+  timeout: 30000,
 })

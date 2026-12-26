@@ -1005,3 +1005,129 @@ progress {
     padding: 4px;
   }
 }
+.drillhero h2 {
+  max-width: 59%;
+  font-size: clamp(25px, 2.3vw, 36px);
+  margin: 15px 0;
+}
+.drillhero p {
+  max-width: 54%;
+}
+.drillhero img {
+  height: auto;
+  width: 34%;
+  bottom: -8%;
+  right: 4%;
+  max-height: 107%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.path {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+  padding: 20px;
+  gap: 16px;
+  text-align: left;
+}
+.path span {
+  flex: 1;
+}
+.path.chosen {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--soft);
+}
+.path small {
+  margin-top: 5px;
+}
+.three .tile {
+  margin-bottom: 16px;
+}
+.drill {
+  max-width: 800px;
+  width: 100%;
+  margin: auto;
+}
+.drill h2,
+.drill h1,
+#accept h1 {
+  margin: 16px 0;
+}
+.drill .choice {
+  padding: 18px;
+}
+.drill .primary,
+.parent .drill button {
+  font-size: 16px;
+}
+.copy {
+  margin: 16px 0;
+  border-left: 5px solid #007dbb;
+  background: var(--soft);
+  padding: 20px;
+  border-radius: 10px;
+}
+.drill .item {
+  font-size: 15px;
+}
+.drill progress {
+  height: 9px;
+}
+.drill .buttons > * {
+  flex-grow: 1;
+}
+@media (max-width: 850px) {
+  .drillhero img {
+    bottom: 0;
+    width: 38%;
+  }
+  .drillhero .buttons {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 600px) {
+  .drillhero h2 {
+    max-width: none;
+    font-size: 22px;
+  }
+  .drillhero img {
+    width: 40%;
+    right: 0;
+  }
+  .drillhero .buttons > * {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .path {
+    padding: 13px;
+  }
+  .parent main {
+    font-size: 17px;
+  }
+  .drill .choice {
+    margin: 6px 0;
+    padding: 13px;
+  }
+  .drill .item {
+    padding: 9px 0;
+  }
+  .row h1 {
+    font-size: 20px;
+  }
+  .row .outline {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
+form label select {
+  width: 45%;
+  flex-shrink: 1;
+}
+.drillhero img {
+  bottom: -4%;
+}
+.touring main > section:first-of-type {
+  outline: 2px solid #00a9e0;
+}

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { services } from './services/demo'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { profiles, initial, score, type Invite } from './core/model'
+import { profiles, type Invite } from './core/model'
 
 export function seed(index: number) {
   const [, , , , income, expense, savings, budget, cover] = profiles[index]
@@ -9,7 +9,24 @@ export function seed(index: number) {
     values: [income, expense, savings, 0, cover, 2, 10, 5],
     budget: Number(budget),
     plan: 1,
-    ids: [...initial],
+    owned: false,
+    location: -1,
+    confirmed: false,
+    annual: [] as string[],
+    annualDate: '',
+    annualReminder: false,
+    later: false,
+    quote: false,
+    arm: 1,
+    acceptedDrill: false,
+    retries: 0,
+    hints: 0,
+    last: '',
+    assisted: false,
+    retrieval: 0,
+    assessment: false,
+    code: '4172',
+    actor: '',
     invite: null as Invite | null,
     compared: false,
     started: false,
@@ -31,7 +48,7 @@ export function seed(index: number) {
     events: [
       {
         title: 'Family review completed|परिवार की समीक्षा पूरी',
-        value: score(initial),
+
         time: '12 Nov 2026',
       },
     ],
@@ -62,13 +79,42 @@ export const defaults = (): State => ({
   dark: false,
   small: false,
   tour: -1,
-  pilot: [200, 45, 55, 50000, 120, 30, 20, 80, 300, 60, 160, 128],
+  pilot: [1000, 80, 100, 40000, 46000, 45, 55, 50000, 230, 30, 120, 30, 20],
   actual: ['', ''],
   backup: null,
 })
+export function upgrade(raw: unknown): State {
+  const old = raw as State,
+    source = old.backup ?? old
+  return {
+    ...defaults(),
+    hi: source.hi,
+    dark: old.dark,
+    index: source.index,
+    accounts: profiles.map((_, i) => {
+      const a = source.accounts[i],
+        b = seed(i)
+      if (!a) return b
+      return {
+        ...b,
+        ...Object.fromEntries(Object.entries(a).filter(([k]) => k in b)),
+        events: a.events.map(({ title, time }) => ({ title, time })),
+        step: 0,
+        sessions: 0,
+        start: 0,
+        seconds: 0,
+        wrong: false,
+        hint: false,
+        helped: [],
+      }
+    }),
+  }
+}
 export const useStore = create<State>()(
   persist(defaults, {
     name: 'bharosa-v1',
+    version: 13,
+    migrate: upgrade,
     storage: createJSONStorage(() => services.storage),
   }),
 )
@@ -76,19 +122,14 @@ export const set = useStore.setState
 export function reset() {
   set(defaults())
 }
-export function patch(
-  changes: Partial<Account>,
-  title = '',
-  awards: number[] = [],
-) {
+export function patch(changes: Partial<Account>, title = '') {
   set((s) => {
-    const a = s.accounts[s.index],
-      ids = [...new Set([...a.ids, ...awards])]
+    const a = s.accounts[s.index]
     const events = title
       ? [
           {
             title,
-            value: score(ids),
+
             time: new Date().toLocaleString('en-IN', {
               dateStyle: 'medium',
               timeStyle: 'short',
@@ -99,7 +140,7 @@ export function patch(
       : a.events
     return {
       accounts: s.accounts.map((b) =>
-        a === b ? { ...a, ...changes, ids, events } : b,
+        a === b ? { ...a, ...changes, events } : b,
       ),
     }
   })
@@ -118,6 +159,8 @@ export function invite(
 ) {
   patch(
     {
+      confirmed: false,
+      later: false,
       invite: {
         member,
         hi,
@@ -144,40 +187,6 @@ export function respond(status: 'accepted' | 'revoked') {
       status === 'accepted'
         ? 'Family opted in|परिवार की सहमति मिली'
         : 'Sharing revoked|साझा करना बंद',
-    )
-}
-export function begin() {
-  patch({ step: 1, start: Date.now(), wrong: false, hint: false, helped: [] })
-}
-export function answer(choice: number) {
-  const { step, helped } = current()
-  if (step !== 2 && step !== 3) return
-  if (choice !== 1) {
-    patch({
-      wrong: choice >= 0,
-      hint: choice < 0,
-      helped: [...new Set([...helped, step])],
-    })
-    return
-  }
-  patch(
-    { step: step + 1, wrong: false, hint: false },
-    step === 2
-      ? 'Claims section found|क्लेम अनुभाग मिला'
-      : 'Death certificate identified|मृत्यु प्रमाण पत्र पहचाना',
-    step === 2 ? [15, 17] : [10, 18],
-  )
-}
-export function finish() {
-  const { step, sessions, start } = current()
-  if (step === 4)
-    patch(
-      {
-        step: 5,
-        sessions: sessions + 1,
-        seconds: Math.round((Date.now() - start) / 1000),
-      },
-      'Practice completed|अभ्यास पूरा',
     )
 }
 export function useApp() {

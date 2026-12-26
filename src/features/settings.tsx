@@ -83,20 +83,18 @@ export function Settings({ page, clear }: { page: string; clear: () => void }) {
         />
         <section>
           {toggle}
-          {a.assist && (
+          {a.assist && !a.assessment && (
             <>
               <p>
                 {t('Because of your learning progress|आपकी प्रगति के आधार पर')} ·{' '}
-                {t(services.assistant.suggest(a.ids, a.step === 3 && a.wrong))}
+                {t(services.assistant.suggest(a.assessment ? 0 : a.step))}
               </p>
-              <Link to={a.ids.includes(18) ? 'score' : 'practice'}>
-                {t('Continue learning|सीख जारी रखें')}
-              </Link>
+              <Link to={'practice'}>{t('Continue learning|सीख जारी रखें')}</Link>
             </>
           )}
           <p>
             {t(
-              'Runway is savings divided by monthly essentials. Readiness counts learning checks only. Premium is the price of cover.|बचत को मासिक खर्च से भाग देने पर अवधि मिलती है। तैयारी सिर्फ सीखने की जाँच है। प्रीमियम बीमा की कीमत है।',
+              'Runway is savings divided by monthly essentials. Premium is the price of cover.|बचत को मासिक खर्च से भाग देने पर अवधि मिलती है। प्रीमियम बीमा की कीमत है।',
             )}
           </p>
           <Link to="start" kind="outline">

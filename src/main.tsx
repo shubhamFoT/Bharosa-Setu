@@ -26,11 +26,13 @@ import {
 } from 'lucide-react'
 import { go, reset, set, useApp } from './store'
 import { actions, modes } from './ui'
-import { Dashboard, Score } from './features/dashboard'
+import { Dashboard } from './features/dashboard'
 import { Runway, Cover, Start, Track } from './features/protection'
-import { Passport, Family, Practice } from './features/family'
+import { Passport, Family } from './features/family'
 import { Settings } from './features/settings'
-import { Pilot } from './features/pilot'
+import { Practice, Annual, Invite, Plan, Sample } from './features/drill'
+import { Research } from './features/research'
+import { Pilot, Discovery } from './features/pilot'
 import { jump, Tour } from './tour'
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
@@ -57,7 +59,11 @@ export function App() {
   const page = useLocation().pathname.slice(1),
     { a, p, index, t, small, dark, hi, tour } = useApp(),
     [menu, open] = useState(false)
-  const family = page.startsWith('family') || page === 'help',
+  const family =
+      page.startsWith('family') ||
+      page === 'help' ||
+      page === 'research' ||
+      page === 'assessment',
     mode = family ? 1 : page === 'pilot' ? 2 : 0
   const [clock, tick] = useState(0)
   useEffect(() => {
@@ -93,13 +99,16 @@ export function App() {
   }
   const nav = [
     ['', modes[0], LayoutDashboard],
+    ['practice', 'Family Safety Drill|सुरक्षा अभ्यास', ClipboardCheck],
+    ['invite', 'Invite family|निमंत्रण', UsersRound],
+    ['annual', 'Annual Family Check|वार्षिक जाँच', FileHeart],
+    ['plan', 'Document plan|दस्तावेज़ योजना', BookOpenCheck],
     ['runway', actions[0], ShieldCheck],
     ['cover', 'Compare options|तुलना करें', BookOpenCheck],
     ['start', 'Pehla Kavach|पहला कवच', HeartHandshake],
     ['track', actions[1], CalendarClock],
     ['passport', 'Family Passport|परिवार पासपोर्ट', UsersRound],
-    ['practice', 'Claim rehearsal|क्लेम अभ्यास', ClipboardCheck],
-    ['score', 'Readiness score|तैयारी स्कोर', FileHeart],
+
     ['assist', 'Setu Assist|सेतु सहायक', Sparkles],
     ['privacy', 'Privacy & consent|गोपनीयता', LockKeyhole],
     ['profile', 'Demo profiles|डेमो प्रोफ़ाइल', UserRound],
@@ -121,15 +130,15 @@ export function App() {
       </div>
       {nav.map(([key, label, Icon], i) => (
         <div key={key}>
-          {[1, 4, 5, 8].includes(i) && (
+          {[1, 5, 10].includes(i) && (
             <div className="group">
               {t(
                 (
                   {
-                    1: 'Acquire|शुरुआत',
+                    1: 'Family|परिवार',
                     4: 'Retain|जारी रखें',
-                    5: 'Prepare|तैयारी',
-                    8: 'Tools|सुविधाएँ',
+                    5: 'Insurance|बीमा',
+                    10: 'Tools|सुविधाएँ',
                   } as Record<number, string>
                 )[i],
               )}
@@ -156,7 +165,15 @@ export function App() {
   )
   const views: Record<string, React.ReactNode> = {
     '': <Dashboard start={() => jump(0)} />,
-    score: <Score />,
+    annual: <Annual />,
+    invite: <Invite />,
+    plan: <Plan />,
+    sample: <Sample />,
+    research: <Research />,
+    discovery: <Discovery />,
+    quote: <Discovery quote />,
+    'family-quote': <Discovery quote family />,
+    assessment: <Practice />,
     runway: <Runway />,
     cover: <Cover />,
     start: <Start />,
@@ -238,7 +255,7 @@ export function App() {
       </main>
       {!family && (
         <div className="bottom">
-          {[0, 1, 4, 5].map((i, j) => {
+          {[0, 1, 8, 9].map((i, j) => {
             const [key, , Icon] = nav[i]
             return (
               <button
@@ -250,7 +267,7 @@ export function App() {
                 {t(
                   [
                     'Home|होम',
-                    'Explore|देखें',
+                    'Drill|अभ्यास',
                     'Premium|प्रीमियम',
                     'Prepare|तैयारी',
                   ][j],

@@ -39,37 +39,6 @@ export const plans = [
   ['Higher term', 'अधिक सुरक्षा', 3000000, 1120, 30],
 ] as const
 export const people = ['Rajesh Mishra', 'Sunita Mishra']
-export const groups = [
-  'Policy understanding|पॉलिसी की समझ',
-  'Nomination check|नामांकन जाँच',
-  'Family awareness|परिवार की जागरूकता',
-  'Document access|दस्तावेज़ उपलब्धता',
-  'Claim practice|क्लेम अभ्यास',
-]
-export const checks = [
-  'Identify insurer|बीमाकर्ता जानें',
-  'Read cover amount|बीमा राशि पढ़ें',
-  'Check active status|स्थिति देखें',
-  'Pass family policy quiz|परिवार पॉलिसी प्रश्न हल करें',
-  'Locate nomination record|नामांकन खोजें',
-  'Check name|नाम जाँचें',
-  'Check relationship|रिश्ता जाँचें',
-  'Review formal change process|बदलाव की प्रक्रिया समझें',
-  'Identify family contacts|संपर्क जानें',
-  'Discuss policy location|पॉलिसी का स्थान बताएँ',
-  'Identify death certificate|मृत्यु प्रमाण पत्र पहचानें',
-  'Family confirms policy review|परिवार पॉलिसी की पुष्टि करे',
-  'Save reference|संदर्भ रखें',
-  'Locate sample folder|फ़ोल्डर खोजें',
-  'Locate help desk|सहायता खोजें',
-  'Find claims menu|क्लेम मेनू खोजें',
-  'Read practice introduction|परिचय पढ़ें',
-  'Choose claims service|क्लेम सेवा चुनें',
-  'Choose correct document|सही दस्तावेज़ चुनें',
-  'Review practice summary|अभ्यास सारांश की समीक्षा',
-]
-export const initial = [0, 1, 2, 4, 5, 6, 7, 8, 9, 12, 13, 14, 16]
-export const score = (ids: number[]) => new Set(ids).size * 5
 export function runway(savings: number, expenses: number) {
   return expenses > 0 && savings >= 0 && Number.isFinite(savings / expenses)
     ? savings / expenses
@@ -119,17 +88,15 @@ export function access(
   return !!i && i.status === 'accepted' && i.expires > now && i[key]
 }
 export interface Assistant {
-  suggest(ids: number[], wrong: boolean): string
+  suggest(step: number): string
 }
 export const localAssistant: Assistant = {
-  suggest: (ids, wrong) =>
-    wrong
-      ? 'Try another example. A bank statement shows transactions. A death certificate records a death.|एक और उदाहरण लें। बैंक विवरण लेनदेन दिखाता है। मृत्यु प्रमाण पत्र मृत्यु की पुष्टि करता है।'
-      : !ids.includes(15)
-        ? 'Claims menu still pending. Practise finding it with a parent.|क्लेम मेनू का अभ्यास परिवार के साथ करें।'
-        : !ids.includes(10)
-          ? 'Practise selecting the document that records the event.|घटना की पुष्टि करने वाला दस्तावेज़ पहचानें।'
-          : !ids.includes(3)
-            ? 'Try the policy quiz in Pehla Kavach.|पहला कवच में पॉलिसी प्रश्न हल करें।'
-            : 'Review outstanding checks in the score breakdown.|स्कोर में बाकी चरण देखें।',
+  suggest: (step) =>
+    [
+      'Choose the policy file in your folder.|फ़ोल्डर में पॉलिसी चुनें।',
+      'Look for the number beside Reference.|संदर्भ संख्या देखें।',
+      'Claims is the service for requesting a benefit.|लाभ के लिए क्लेम चुनें।',
+      'Use the four digits on the practice copy.|अभ्यास वाली प्रति के चार अंक भरें।',
+    ][step - 1] ??
+    'A nominee is the person named in the policy. Practise finding the copy together.|नॉमिनी का नाम पॉलिसी में दर्ज है। साथ में प्रति खोजें।',
 }

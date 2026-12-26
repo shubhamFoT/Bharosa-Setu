@@ -1,13 +1,13 @@
 import { it, expect, beforeEach, describe } from 'vitest'
 import { render, fireEvent, screen } from '@testing-library/react'
-import { runway, score, projection, economics, access } from '../src/core/model'
+import { runway, projection, economics, access } from '../src/core/model'
 import {
   useStore,
   patch,
   invite,
   respond,
   current,
-  answer,
+  upgrade,
   reset,
   set,
 } from '../src/store'
@@ -19,34 +19,65 @@ beforeEach(() => {
     value: () => '00000001',
   })
 })
-const points = () => score(current().ids)
-describe('learning', () => {
-  it('starts at 65 from 13 checks', () => expect(points()).toBe(65))
-  it('rejects wrong answers and hints', () => {
-    patch({ step: 2 })
-    answer(2)
-    answer(-1)
-    expect(points()).toBe(65)
-    expect(current().helped).toEqual([2])
+import { begin, advance, hint, status } from '../src/features/drill'
+import { metrics, interval } from '../src/features/pilot'
+describe('family drill', () => {
+  it('starts before purchase', () => {
+    expect(status(current())).toContain('Not started')
+    begin()
+    expect(current().owned).toBe(false)
   })
-  it('grants the correct four checks once', () => {
-    for (const n of [75, 85]) {
-      patch({ step: 2 })
-      answer(1)
-      expect(points()).toBe(n)
-      answer(1)
-      expect(points()).toBe(85)
+  it('tracks retries and assistance separately', () => {
+    begin()
+    advance(1, false)
+    hint()
+    expect(current()).toMatchObject({
+      retries: 1,
+      hints: 1,
+      assisted: true,
+      step: 1,
+    })
+  })
+  it('prevents duplicate events', () => {
+    begin()
+    for (let i = 1; i <= 5; i++) {
+      advance(i)
+      advance(i)
     }
-    expect(
-      [0, 1, 2, 3, 4].map((i) =>
-        score(current().ids.filter((x) => Math.floor(x / 4) === i)),
-      ),
-    ).toEqual([15, 20, 15, 20, 15])
+    expect(current().sessions).toBe(1)
   })
-  it('keeps commercial events outside learning', () => {
-    patch({ callback: 'Hindi', reminder: true, paid: true, issued: true })
-    invite()
-    expect(points()).toBe(65)
+  it('disables test hints', () => {
+    begin(true)
+    hint()
+    expect(current().hints).toBe(0)
+  })
+  it('keeps commercial actions separate', () => {
+    patch({ quote: true, paid: true })
+    expect(current().step).toBe(0)
+  })
+  it('migrates legacy data without invented outcomes', () => {
+    const old = {
+      ...useStore.getState(),
+      accounts: [{ ...current(), ids: [1], step: 5, budget: 700 }],
+    }
+    const a = upgrade(old).accounts[0]
+    expect(a.budget).toBe(700)
+    expect(a.step).toBe(0)
+    expect(a).not.toHaveProperty('ids')
+  })
+  it('uses all visitors', () =>
+    expect(metrics(useStore.getState().pilot)).toMatchObject({
+      delta: 2,
+      relative: 25,
+      control: 500,
+      treatment: 460,
+      extra: 300,
+    }))
+  it('handles no conversion', () =>
+    expect(metrics([100, 0, 0, 0, 1, 45, 55]).extra).toBeNull())
+  it('bounds uncertainty', () => {
+    expect(interval(55)[0]).toBeCloseTo(45.24, 1)
+    expect(metrics(useStore.getState().pilot).ci[0]).toBeLessThan(0)
   })
 })
 it('calculates runway without a payout', () =>
@@ -92,7 +123,7 @@ it('requires affirmative consent', () => {
   expect(value).toBe(true)
 })
 it('computes percentage points, marginal cost and savings independently', () => {
-  expect(economics(useStore.getState().pilot)).toMatchObject({
+  expect(economics([200, 45, 55, 50000, 120, 30, 20, 80])).toMatchObject({
     delta: 10,
     extra: 10,
     per: 5000,

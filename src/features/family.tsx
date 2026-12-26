@@ -1,21 +1,10 @@
-import { services } from '../services/demo'
+import { Practice, Plan, places } from './drill'
 import { useState } from 'react'
-import { ShieldCheck, Volume2, Users, FileCheck, Lightbulb } from 'lucide-react'
-import { people, access, score } from '../core/model'
-import {
-  invite,
-  respond,
-  patch,
-  set,
-  go,
-  useApp,
-  money,
-  answer,
-  begin,
-  finish,
-} from '../store'
+import { ShieldCheck, Volume2, Users } from 'lucide-react'
+import { people, access } from '../core/model'
+import { invite, respond, patch, set, go, useApp, money } from '../store'
 import { Title, Link, Check, Field } from '../ui'
-import { Ring, Band } from './dashboard'
+
 const policy = 'Policy & nominee|पॉलिसी और नॉमिनी',
   docs = 'Document location|दस्तावेज़ का स्थान',
   cash = 'Salary & savings|वेतन और बचत'
@@ -42,13 +31,15 @@ function Policy({ family = false }) {
   )
 }
 function Documents() {
-  const { t } = useApp()
+  const { a, t } = useApp()
   return (
     <details>
       <summary>{t('Locate sample documents|नमूना दस्तावेज़ खोजें')}</summary>
       <p>
         {t(
-          'Home → Blue folder → Policy schedule BS-••71 and nomination record. For help, visit Sample Life branch → Claims desk.|घर → नीली फाइल → पॉलिसी BS-••71 और नामांकन रिकॉर्ड। मदद के लिए सैंपल लाइफ शाखा के क्लेम काउंटर जाएँ।',
+          a.location >= 0
+            ? places[a.location] + ''
+            : 'Home → Blue folder → Policy schedule BS-••71 and nomination record. For help, visit Sample Life branch → Claims desk.|घर → नीली फाइल → पॉलिसी BS-••71 और नामांकन रिकॉर्ड। मदद के लिए सैंपल लाइफ शाखा के क्लेम काउंटर जाएँ।',
         )}
       </p>
     </details>
@@ -86,48 +77,6 @@ export function Invitation() {
     </div>
   )
 }
-function LearningQuiz() {
-  const { a, t } = useApp(),
-    [retry, wrong] = useState(false)
-  return (
-    <section>
-      <h3>{t('Family learning quiz|परिवार का प्रश्न')}</h3>
-      <p>
-        {t(
-          'Does a nomination alone guarantee claim approval?|क्या केवल नामांकन से क्लेम मंज़ूर होगा?',
-        )}
-      </p>
-      {a.ids.includes(3) ? (
-        <span className="pill">
-          {t('Correct • Review still required|सही • जाँच आवश्यक है')}
-        </span>
-      ) : (
-        <>
-          <div className="buttons">
-            <button className="outline" onClick={() => wrong(true)}>
-              {t('Yes|हाँ')}
-            </button>
-            <button
-              className="outline"
-              onClick={() =>
-                patch({}, 'Family quiz passed|परिवार प्रश्न सही', [3])
-              }
-            >
-              {t('No|नहीं')}
-            </button>
-          </div>
-          {retry && (
-            <p>
-              {t(
-                'The insurer still reviews the claim. Try again.|बीमाकर्ता जाँच करता है। फिर कोशिश करें।',
-              )}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  )
-}
 export function Passport() {
   const { a, t } = useApp(),
     [percent, split] = useState(50),
@@ -146,7 +95,7 @@ export function Passport() {
       <div className="two">
         <div className="stack">
           <Policy />
-          <LearningQuiz />
+
           <section>
             <h3>
               <Users />
@@ -251,7 +200,7 @@ export function Passport() {
             <h3>{t('Family learning|परिवार की सीख')}</h3>
             <p>
               {t(
-                a.ids.includes(11)
+                a.confirmed
                   ? 'Family review confirmed|परिवार ने समीक्षा की'
                   : 'Family review pending|परिवार समीक्षा लंबित',
               )}
@@ -281,10 +230,25 @@ export function Family({ practice = false }: { practice?: boolean }) {
         </p>
       </section>
     )
+  if (a.later)
+    return (
+      <section>
+        <h2>{t('Invitation paused|निमंत्रण रुका है')}</h2>
+        <button className="primary" onClick={() => patch({ later: false })}>
+          {t('Reopen invitation|फिर खोलें')}
+        </button>
+      </section>
+    )
   if (i.status === 'pending')
     return (
       <section id="accept">
+        <div className="eyebrow">BHAROSA SETU · FAMILY SAFETY DRILL</div>
         <h1>{hello}</h1>
+        <p>
+          {t(
+            'Like a fire drill, this is voluntary practice with a fictional file. Stop anytime.|फायर ड्रिल जैसा वैकल्पिक अभ्यास। काल्पनिक फाइल है। कभी भी रुक सकते हैं।',
+          )}
+        </p>
         <p>
           {t(
             'You decide whether to open this sample. Access expires|नमूना देखना आपकी इच्छा है। अनुमति समाप्त होगी',
@@ -309,6 +273,9 @@ export function Family({ practice = false }: { practice?: boolean }) {
           >
             {t('Accept invitation|स्वीकार करें')}
           </button>
+          <button className="outline" onClick={() => patch({ later: true })}>
+            {t('Remind me later|बाद में याद दिलाएँ')}
+          </button>
           <button className="outline" onClick={() => respond('revoked')}>
             {t('Decline|मना करें')}
           </button>
@@ -320,12 +287,10 @@ export function Family({ practice = false }: { practice?: boolean }) {
     <>
       <Title
         title={hello}
-        sub="Understand your family’s insurance policy|अपने परिवार की बीमा पॉलिसी को समझें"
+        sub="Family Safety Drill · A voluntary exercise with a fictional case|परिवार सुरक्षा अभ्यास · एक काल्पनिक उदाहरण से साथ सीखें"
       />
       <div className="buttons">
-        <Link to="family-practice">
-          {t('Practise a claim|क्लेम करने का अभ्यास करें')}
-        </Link>
+        <Link to="family-practice">{t('Start practice|अभ्यास शुरू करें')}</Link>
         <Link to="help" kind="outline">
           {t('Get help|मदद लें')}
         </Link>
@@ -357,22 +322,10 @@ export function Family({ practice = false }: { practice?: boolean }) {
           </button>
         )}
       </div>
+      {a.owned && i.member === 0 && access(i, 'docs') && <Plan parent />}
       {access(i, 'policy') ? (
         <>
           <Policy family />
-          <button
-            className="outline"
-            disabled={a.ids.includes(11)}
-            onClick={() =>
-              patch({}, 'Family confirmed review|परिवार समीक्षा पूरी', [11])
-            }
-          >
-            {t(
-              a.ids.includes(11)
-                ? 'Policy reviewed ✓|समीक्षा पूरी ✓'
-                : 'I have reviewed the policy|मैंने पॉलिसी समझी',
-            )}
-          </button>
         </>
       ) : (
         access(i, 'docs') && (
@@ -386,172 +339,12 @@ export function Family({ practice = false }: { practice?: boolean }) {
           {t(cash)} · {money(a.values[0])} / {money(a.values[2])}
         </section>
       )}
-      <section>
-        <h3>{t('Learning completed|सीख पूरी')}</h3>
-        <p>
-          {t('Practice sessions|अभ्यास सत्र')} · {a.sessions}
-        </p>
-        {a.ids.includes(15) && <p>✓ {t('Found claims|क्लेम खोजा')}</p>}
-        {a.ids.includes(10) && (
-          <p>✓ {t('Identified certificate|प्रमाण पत्र पहचाना')}</p>
-        )}
-        <button className="text" onClick={() => respond('revoked')}>
-          {t('End access|अनुमति हटाएँ')}
-        </button>
-      </section>
-    </>
-  )
-}
-export function Practice({ family = false }: { family?: boolean }) {
-  const { a, t, tour } = useApp(),
-    s = a.step
-  const doc = s === 3
-  return (
-    <>
-      <Title
-        title="Would your family know what to do?|क्या आपके परिवार को पता होगा कि क्या करना है?"
-        sub="Practise today so your family knows where to begin when it matters.|आज अभ्यास करें ताकि ज़रूरत पर परिवार को पहला कदम पता हो।"
-      />
-      <section id="task">
-        <div className="row">
-          <span className="warn">
-            {t(
-              'Practice only • No filing or uploads|केवल अभ्यास • कोई असली क्लेम या अपलोड नहीं',
-            )}
-          </span>
-          <b>{s}/5</b>
-        </div>
-        <progress max={5} value={s} />
-        {!s && (
-          <button className="primary" onClick={begin}>
-            {t('Begin practice|अभ्यास शुरू करें')}
-          </button>
-        )}
-        {s === 1 && (
-          <>
-            <h2>{t('Read the sample policy|नमूना पॉलिसी समझें')}</h2>
-            <p>
-              {t(
-                'Case P-••08. A parent is the nominee on a fictional active life policy and wants to report a death. Find where to start.|उदाहरण P-••08। एक सक्रिय जीवन पॉलिसी में पिता नॉमिनी हैं। मृत्यु की सूचना देने के लिए कहाँ जाएँगे?',
-              )}
-            </p>
-            <button className="primary" onClick={() => patch({ step: 2 })}>
-              {t('Open service menu|सेवा मेनू खोलें')}
-            </button>
-          </>
-        )}
-        {(s === 2 || doc) && (
-          <>
-            <h2>
-              {t(
-                doc
-                  ? 'Which document usually records the death?|मृत्यु का प्रमाण कौन सा दस्तावेज़ है?'
-                  : 'Which service starts a claim?|क्लेम के लिए कौन सी सेवा चुनेंगे?',
-              )}
-            </h2>
-            {(doc
-              ? [
-                  'Bank statement|बैंक विवरण',
-                  'Death certificate|मृत्यु प्रमाण पत्र',
-                  'Premium receipt|प्रीमियम रसीद',
-                ]
-              : [
-                  'Pay premium|प्रीमियम भरें',
-                  'Claims|क्लेम',
-                  'Update address|पता बदलें',
-                ]
-            ).map((v, i) => (
-              <button key={v} className="choice" onClick={() => answer(i)}>
-                {t(v)}
-              </button>
-            ))}
-            <button className="text" onClick={() => answer(-1)}>
-              <Lightbulb size={18} />
-              {t('Hint|संकेत')}
-            </button>
-            {(a.hint || a.wrong) && (
-              <div className="notice" role="status">
-                {a.wrong && <b>{t('Try again. |फिर कोशिश करें। ')}</b>}
-                {t(
-                  doc
-                    ? 'Financial records show payments. Look for the official record of the event.|वित्तीय कागज़ भुगतान बताते हैं। घटना का प्रमाण खोजें।'
-                    : 'Billing and profile changes do not report a loss. Look for the benefits service.|भुगतान और पता बदलने की सेवाएँ अलग हैं। क्लेम सेवा देखें।',
-                )}
-                {a.assist && (
-                  <p>
-                    Setu Assist ·{' '}
-                    {t('Simulated • Because you needed help|अभ्यास • मदद के लिए')}{' '}
-                    · {t(services.assistant.suggest(a.ids, doc))}
-                  </p>
-                )}
-              </div>
-            )}
-          </>
-        )}
-        {s === 4 && (
-          <>
-            <h2>{t('Sample checklist|नमूना सूची')}</h2>
-            <p>
-              {t(
-                'Claim form • Policy reference • Death certificate • Nominee identification. Actual requirements vary by case. Confirm with the insurer.|क्लेम फॉर्म • पॉलिसी नंबर • मृत्यु प्रमाण पत्र • नॉमिनी की पहचान। असली सूची मामले के अनुसार बदलती है। बीमाकर्ता से पूछें।',
-              )}
-            </p>
-            <button className="primary" onClick={finish}>
-              {t('Complete practice|अभ्यास पूरा करें')}
-            </button>
-          </>
-        )}
-        {s === 5 && (
-          <>
-            <h2>
-              <FileCheck />
-              {t('Practice complete|अभ्यास पूरा')}
-            </h2>
-            <p>
-              {a.seconds} {t('seconds|सेकंड')} ·{' '}
-              {tour >= 0 ? 0 : 2 - a.helped.length}/2{' '}
-              {t('independent answers|स्वतंत्र उत्तर')}
-            </p>
-            <p>
-              {t(
-                a.helped.length || tour >= 0
-                  ? 'Assisted practice|सहायता से अभ्यास'
-                  : 'Unassisted practice|बिना सहायता अभ्यास',
-              )}{' '}
-              · {t('Excluded from day-30 testing|दिन 30 की परीक्षा से अलग')}
-            </p>
-            <div className="buttons">
-              <button
-                className="outline"
-                disabled={a.ids.includes(19)}
-                onClick={() => patch({}, 'Summary reviewed|सारांश पढ़ा', [19])}
-              >
-                {t('Confirm summary review|सारांश पढ़ने की पुष्टि')}
-              </button>
-              <button className="outline" onClick={begin}>
-                {t('Practise again|फिर अभ्यास करें')}
-              </button>
-              <Link to={family ? 'family' : ''}>
-                {t(family ? 'Family View|परिवार' : 'My Dashboard|डैशबोर्ड')}
-              </Link>
-            </div>
-          </>
-        )}
-      </section>
-      <section className="flex items-center gap-5">
-        <Ring />
-        <div aria-live="polite">
-          <h3>
-            {t('Family learning|परिवार की सीख')} · {score(a.ids)}/100
-          </h3>
-          <Band />
-          <small>
-            {t(
-              'Educational checks only • No claim decision|सिर्फ शिक्षा • क्लेम का निर्णय नहीं',
-            )}
-          </small>
-        </div>
-      </section>
+      <Link to="research" kind="outline">
+        {t('Anonymous feedback|गुमनाम प्रतिक्रिया')}
+      </Link>
+      <button className="outline" onClick={() => respond('revoked')}>
+        {t('Stop sharing|साझा करना रोकें')}
+      </button>
     </>
   )
 }
