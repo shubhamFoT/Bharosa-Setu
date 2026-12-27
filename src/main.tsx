@@ -254,7 +254,7 @@ export function App() {
           </button>
           {!family && (
             <button className="profile" onClick={() => go('profile')}>
-              <span className="avatar">{p[0][0]}M</span>
+              <span className="avatar">{p[0][0]}</span>
               <span>{p[0]}</span>
               <ChevronDown size={15} />
             </button>

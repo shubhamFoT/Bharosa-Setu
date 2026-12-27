@@ -19,7 +19,7 @@ export function Dashboard({ start }: { start: () => void }) {
           <small>
             {t('Independent student prototype|स्वतंत्र छात्र नमूना')} · Hope-Insured
           </small>
-          {t('Namaste|नमस्ते')}, {p[0].split(' ')[0]}!
+          {t('Welcome|स्वागत है')}, {p[0]}!
         </h1>
         <button className="outline" onClick={start}>
           <Play size={16} />

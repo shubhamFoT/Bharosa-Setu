@@ -4,9 +4,9 @@ All identities and policy information are fictional. The presentation brief supp
 
 | Person | Income | Essentials | Liquid savings | Budget | Existing cover |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Aarav Mishra, 23, salaried first earner, New Delhi | 30,000 | 20,000 | 40,000 | 800 | 10,00,000 |
-| Diya Mishra, 21, college student, Jaipur | 0 | 6,000 | 18,000 | 400 | 5,00,000 |
-| Kabir Mishra, 29, freelancer, Pune | 65,000 | 26,000 | 1,56,000 | 1,600 | 25,00,000 |
+| Aarav, 23, salaried first earner, New Delhi | 30,000 | 20,000 | 40,000 | 800 | 10,00,000 |
+| Diya, 21, college student, Jaipur | 0 | 6,000 | 18,000 | 400 | 5,00,000 |
+| Kabir, 29, freelancer, Pune | 65,000 | 26,000 | 1,56,000 | 1,600 | 25,00,000 |
 
 Amounts are INR. Income, expenses and budget are monthly. Zero dependants for Diya and two for the others, no debt, ten years of support and 5% annual expense inflation are starting assumptions. Use whole numbers. UI limits are demonstration bounds only. Pause My Salary fields each cap at ₹10 crore, debt at ₹5 crore, existing cover at ₹10 crore, dependants at 20, support at 1–50 years, inflation at 20% and budget at ₹5,000.
 

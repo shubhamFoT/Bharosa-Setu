@@ -20,7 +20,7 @@ function Policy({ family = false }) {
       <strong>{money(a.values[4])}</strong>
       <p>
         BS-••71 · {t('Life cover • Recorded nominee|जीवन बीमा • दर्ज नॉमिनी')}{' '}
-        Rajesh Mishra
+        {people[0]}
       </p>
       <p>
         {t(
@@ -103,9 +103,9 @@ export function Passport() {
               {t('Maa-Papa Ka Hissa|माँ-पापा का हिस्सा')}
             </h3>
             <p>
-              Rajesh Mishra · {t('Father|पिता')} · 52
+              {people[0]} · {t('Father|पिता')} · 52
               <br />
-              Sunita Mishra · {t('Mother|माँ')} · 48
+              {people[1]} · {t('Mother|माँ')} · 48
             </p>
             <p>
               {t(
@@ -218,8 +218,8 @@ export function Family({ practice = false }: { practice?: boolean }) {
     i = a.invite,
     [ok, agree] = useState(false)
   const hello = hi
-    ? 'नमस्ते ' + (i?.member ? 'सुनीता' : 'राजेश') + ' जी'
-    : 'Namaste, ' + people[i?.member ?? 0].split(' ')[0]
+    ? 'स्वागत है, ' + (i?.member ? 'माँ' : 'पापा')
+    : 'Welcome, ' + (i?.member ? 'Maa' : 'Papa')
   if (!i || i.status === 'revoked' || Date.now() >= i.expires)
     return (
       <section>

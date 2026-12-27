@@ -10,6 +10,7 @@ import {
   patch,
   reset,
 } from './store'
+import { people } from './core/model'
 import { advance, begin } from './features/drill'
 const scenes = [
   ['', "You've insured your family. But have you prepared them?"],
@@ -76,7 +77,7 @@ export function jump(n: number) {
   if (n === 4) patch({ paused: true })
   if (n >= 8 && n <= 10) {
     respond('accepted')
-    begin(false, 'Rajesh Mishra', true)
+    begin(false, people[0], true)
     for (let j = 1; j <= (n === 10 ? 4 : n - 8); j++) advance(j)
   }
   if (n >= 11) patch({ owned: true })

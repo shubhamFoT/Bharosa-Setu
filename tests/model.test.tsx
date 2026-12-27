@@ -170,3 +170,28 @@ it('balances the exploratory assignment', () => {
   expect(assignments.filter((x) => x === 1)).toHaveLength(100)
   expect(assignments.filter((x) => x === 0)).toHaveLength(100)
 })
+
+it('migrates only legacy family actors and retains V1.4 tour and household progress', () => {
+  const state = useStore.getState()
+  const accounts = ['Rajesh Mishra', 'Sunita Mishra', 'Custom Person'].map(
+    (actor, i) => ({ ...state.accounts[i], actor, step: 3 }),
+  )
+  const migrated = upgrade(
+    {
+      ...state,
+      accounts,
+      tour: 9,
+      backup: { ...state, accounts },
+    },
+    14,
+  )
+  for (const list of [migrated.accounts, migrated.backup!.accounts]) {
+    expect(list.map((a) => a.actor)).toEqual([
+      'Rajesh',
+      'Sunita',
+      'Custom Person',
+    ])
+    expect(list[0].step).toBe(3)
+  }
+  expect(migrated.tour).toBe(9)
+})

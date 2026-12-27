@@ -26,3 +26,7 @@ Zustand migrates bharosa-v1 to version 13. It copies compatible household fields
 Storage version 14 retains compatible V1.3 progress and resets the obsolete seventh review response. The editable card draft is separate from the immutable selection made at sharing. One seven-day local grant replaces prior invitations. The parent can decline, stop, or disable reminder consent. A printed copy cannot be recalled. The WhatsApp preview has no delivery API, QR, recipient identifier or public policy link.
 
 Production would require insurer authorisation, authenticated owner and recipient accounts, verified role and policy binding, server-enforced field scopes, encrypted storage and transport, audit logs with retention limits, deletion and withdrawal handling, and independent accessibility and privacy review. Verify the issuer record on every authorised retrieval. Use approved messaging templates, a verified business account, explicit channel and reminder consents, verified delivery callbacks, duplicate suppression and opt-out enforcement. Keep notifications generic. Require sign-in for card retrieval and recheck expiry and revocation before every read or reminder. Formal nomination and claims remain insurer processes.
+
+## V1.4.1 fictional names
+
+Customer and parent lists use first names. The family greeting uses Papa or Maa. Storage version 15 updates only exact legacy parent actors in drill and tour state. Profile selection uses an index. No user name, free text or anonymous response is rewritten.

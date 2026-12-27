@@ -77,7 +77,7 @@ function Copy({ code }: { code: string }) {
       </h3>
       <small>{t('Reference number|संदर्भ संख्या')}</small>
       <strong>{code}</strong>
-      {t('Fictional insured · Nisha Verma|काल्पनिक बीमित · निशा वर्मा')}
+      {t('Fictional insured · Nisha|काल्पनिक बीमित · निशा')}
     </div>
   )
 }

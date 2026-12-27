@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { services } from './services/demo'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { profiles, type Invite } from './core/model'
+import { people, profiles, type Invite } from './core/model'
 
 export function seed(index: number) {
   const [, , , , income, expense, savings, budget, cover] = profiles[index]
@@ -86,9 +86,25 @@ export const defaults = (): State => ({
   actual: ['', ''],
   backup: null,
 })
+// V1.4 stored only the selected family fixture in actor. Never split free text.
+function migrateActor(account: Account): Account {
+  const index = people.findIndex((name) => account.actor === name + ' Mishra')
+  return index < 0 ? account : { ...account, actor: people[index] }
+}
+
 export function upgrade(raw: unknown, version = 0): State {
   const old = raw as State,
     source = old.backup ?? old
+  if (version === 14) {
+    return {
+      ...old,
+      accounts: old.accounts.map(migrateActor),
+      backup: old.backup && {
+        ...old.backup,
+        accounts: old.backup.accounts.map(migrateActor),
+      },
+    }
+  }
   return {
     ...defaults(),
     hi: source.hi,
@@ -104,7 +120,9 @@ export function upgrade(raw: unknown, version = 0): State {
       if (!a) return b
       return {
         ...b,
-        ...Object.fromEntries(Object.entries(a).filter(([k]) => k in b)),
+        ...Object.fromEntries(
+          Object.entries(migrateActor(a)).filter(([k]) => k in b),
+        ),
         ...(version === 13
           ? {
               annual: a.annual.slice(0, 6),
@@ -138,7 +156,7 @@ export function upgrade(raw: unknown, version = 0): State {
 export const useStore = create<State>()(
   persist(defaults, {
     name: 'bharosa-v1',
-    version: 14,
+    version: 15,
     migrate: (raw, version) => upgrade(raw, version),
     storage: createJSONStorage(() => services.storage),
   }),

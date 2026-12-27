@@ -1,6 +1,6 @@
 export const profiles = [
   [
-    'Aarav Mishra',
+    'Aarav',
     'Salaried first earner|पहली नौकरी',
     'New Delhi',
     23,
@@ -11,7 +11,7 @@ export const profiles = [
     1000000,
   ],
   [
-    'Diya Mishra',
+    'Diya',
     'College student|कॉलेज विद्यार्थी',
     'Jaipur',
     21,
@@ -22,7 +22,7 @@ export const profiles = [
     500000,
   ],
   [
-    'Kabir Mishra',
+    'Kabir',
     'Freelance designer|फ्रीलांस डिज़ाइनर',
     'Pune',
     29,
@@ -38,7 +38,7 @@ export const plans = [
   ['Basic term', 'साधारण टर्म', 1500000, 590, 20],
   ['Higher term', 'अधिक सुरक्षा', 3000000, 1120, 30],
 ] as const
-export const people = ['Rajesh Mishra', 'Sunita Mishra']
+export const people = ['Rajesh', 'Sunita']
 export function runway(savings: number, expenses: number) {
   return expenses > 0 && savings >= 0 && Number.isFinite(savings / expenses)
     ? savings / expenses

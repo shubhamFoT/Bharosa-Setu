@@ -70,7 +70,7 @@ test('mobile navigation and both languages', async ({ page }) => {
   await click(page, 'Privacy & consent')
   await click(page, 'Home')
   await click(page, 'Language')
-  await expect(page.locator('main')).toContainText('नमस्ते')
+  await expect(page.locator('main')).toContainText('स्वागत है')
   await page.screenshot({ path: 'test-results/mobile-hi.png' })
   await click(page, 'Dark mode')
   for (const path of [
@@ -273,11 +273,13 @@ test('competition captures and manual independent session', async ({
   const images = [await shot(p, '10_parent_invitation')]
   await p.getByRole('checkbox').check()
   await click(p, 'स्वीकार करें')
+  await expect(p.locator('h1')).toHaveText('स्वागत है, पापा')
   await shot(p, '03_hindi_parent_interface')
   await click(p, 'Language')
   await click(p, 'Start practice')
   await click(p, 'Begin drill')
   await click(p, 'Life policy.pdf')
+  await expect(p.locator('.copy')).toContainText('Fictional insured · Nisha')
   images.push(await shot(p, '04_sample_policy_retrieval'))
   await click(p, '4172')
   await click(p, 'Claims')
@@ -420,4 +422,37 @@ test('successful annual review records dates and reopens after changes', async (
   await expect(p.locator('main')).toContainText('Tasks requiring attention · 0')
   await rows.nth(3).getByRole('button', { name: 'Yes' }).click()
   await expect(p.locator('main')).toContainText('Tasks requiring attention · 1')
+})
+
+test('first names and saved parent drill survive V1.4 migration', async ({
+  page,
+}) => {
+  await expect(page.locator('.avatar')).toHaveText('A')
+  await route(page, 'profile')
+  await expect(page.locator('main h3')).toHaveText(['Aarav', 'Diya', 'Kabir'])
+  await route(page, 'passport')
+  await expect(page.getByLabel('Family member').locator('option')).toHaveText([
+    'Rajesh',
+    'Sunita',
+  ])
+  await click(page, 'Dark mode')
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('bharosa-v1')!)
+    data.version = 14
+    Object.assign(data.state.accounts[0], {
+      actor: 'Sunita Mishra',
+      step: 2,
+      invite: { member: 1, status: 'accepted', expires: Date.now() + 86400000 },
+    })
+    localStorage.setItem('bharosa-v1', JSON.stringify(data))
+  })
+  await page.reload()
+  await route(page, 'family-practice')
+  await expect(page.locator('.copy')).toHaveText(/Fictional insured · Nisha$/)
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('bharosa-v1')!).state.accounts[0].actor,
+    ),
+  ).toBe('Sunita')
 })

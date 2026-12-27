@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { invite, patch, set, useApp, go, respond } from '../store'
 import { Check, Link, Title } from '../ui'
 import { begin, places } from './drill'
-import type { Card } from '../core/model'
+import { people, type Card } from '../core/model'
 
 const locations = [
   'Agreed family folder|परिवार का तय फ़ोल्डर',
@@ -77,7 +77,7 @@ export function Reference({
           className="primary"
           onClick={() => {
             if (!a.cardPractice || !a.step || a.step === 6)
-              begin(false, 'Rajesh Mishra', false, true)
+              begin(false, people[0], false, true)
             go('family-practice')
           }}
         >
@@ -189,8 +189,8 @@ export function Hissa({
             </summary>
             <p className="notice" lang={draft.hi ? 'hi' : 'en'}>
               {draft.hi
-                ? 'नमस्ते! आपका नमूना HISSA CARD तैयार है। अपनी सुविधा से खोलें या मना करें।'
-                : 'Namaste! Your sample HISSA CARD is ready. Open it when convenient or decline.'}
+                ? 'आपका नमूना HISSA CARD तैयार है। अपनी सुविधा से खोलें या मना करें।'
+                : 'Your sample HISSA CARD is ready. Open it when convenient or decline.'}
             </p>
             <Check
               value={draft.reminder}
