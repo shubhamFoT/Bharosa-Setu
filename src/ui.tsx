@@ -110,7 +110,7 @@ export const modes = [
   'Pilot Analytics|पायलट विश्लेषण',
 ]
 export const actions = [
-  'Explore cover|बीमा विकल्प देखें',
+  'Pause My Salary|मेरा वेतन रोकें',
   'Keep cover on track|बीमा जारी रखें',
   'Prepare my family|परिवार तैयार करें',
 ]

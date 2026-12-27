@@ -12,32 +12,44 @@ import {
 } from './store'
 import { advance, begin } from './features/drill'
 const scenes = [
+  ['', "You've insured your family. But have you prepared them?"],
+  ['', 'Meet Aarav, a fictional Gen Z first earner supporting a household.'],
+  ['runway', 'Pause My Salary · Explore a month without earnings.'],
+  ['runway', '₹40,000 in savings ÷ ₹20,000 monthly essentials = 2 months.'],
   [
-    '',
-    'Meet Aarav, a first earner. Could Papa find the policy and start a claim alone?',
+    'runway',
+    'Two illustrative 30-day months. Move the day slider to see savings decline.',
   ],
-  ['practice', 'A voluntary drill, like a fire drill. No policy needed.'],
-  ['sample', 'Find the fictional reference 4172.'],
-  ['invite', 'Next simulates inviting Papa to practise only.'],
-  ['family', 'As Papa, opt in in Hindi. Decline or pause anytime.'],
+  ['', 'Never Told · No Number · Never Tried. Which step needs practice?'],
+  [
+    'practice',
+    'TRY · A voluntary rehearsal with a fictional family. Next simulates inviting Papa.',
+  ],
+  [
+    'family',
+    'As Papa, choose whether to accept in Hindi. You can decline or exit.',
+  ],
   ['family-practice', 'Locate जीवन पॉलिसी.pdf in the family folder.'],
-  ['family-practice', 'Identify 4172 on the sample copy.'],
-  ['family-practice', 'Choose क्लेम from the service menu.'],
-  ['family-practice', 'Enter 4172. This guided walkthrough is assisted.'],
-  ['family-practice', 'Start a practice claim. Nothing is submitted.'],
+  ['family-practice', 'Identify 4172 on the fictional copy.'],
   [
     'family-practice',
-    'Review the actual steps. Guided outcomes are excluded from research.',
+    'Guided example after choosing Claims and entering 4172. Select the pink button to start a practice claim.',
   ],
-  ['quote', 'A quote is optional. Exiting is equally easy.'],
   [
-    'plan',
-    'After purchase, agree on storage and invite Papa to confirm retrieval.',
+    'hissa',
+    'KEEP · Find the reference and document location on the HISSA CARD.',
   ],
-  ['annual', 'Each year check access, changes and whether to repeat.'],
+  [
+    'whatsapp',
+    'Proposed official WhatsApp integration · Preview only. Nothing leaves this device.',
+  ],
+  [
+    'annual',
+    'REVISIT · Still works? Check access after a move or a phone change.',
+  ],
   [
     'pilot',
-    'A compares seven-day quote rates. B tests independent retrieval and claim initiation on day 30.',
+    'ACQUIRE tests seven-day quote requests. PREPARE tests independent success on day 30. All figures are illustrative.',
   ],
 ]
 export function jump(n: number) {
@@ -58,20 +70,22 @@ export function jump(n: number) {
       actual: s.actual,
     },
     tour: n,
-    hi: n >= 4 && n <= 10,
+    hi: n >= 7 && n <= 10,
   })
-  if (n >= 4) invite(0, true, false, false)
-  if (n >= 5) {
+  if (n >= 7 && n <= 10) invite(0, true, false, false)
+  if (n === 4) patch({ paused: true })
+  if (n >= 8 && n <= 10) {
     respond('accepted')
     begin(false, 'Rajesh Mishra', true)
-    for (let j = 1; j <= Math.min(5, n - 5); j++) advance(j)
+    for (let j = 1; j <= (n === 10 ? 4 : n - 8); j++) advance(j)
   }
-  if (n >= 12) patch({ owned: true })
+  if (n >= 11) patch({ owned: true })
   go(scenes[n][0])
 }
 export function Tour({ page }: { page: string }) {
   const { tour, a } = useApp(),
-    blocked = tour === 4 && a.invite?.status !== 'accepted'
+    blocked =
+      tour >= 7 && tour <= 10 && (a.later || a.invite?.status !== 'accepted')
   useEffect(() => {
     if (tour < 0) return
     const key = (e: KeyboardEvent) => {
@@ -82,6 +96,15 @@ export function Tour({ page }: { page: string }) {
       if (e.key === 'ArrowLeft' && tour) jump(tour - 1)
     }
     window.scrollTo(0, 0)
+    if (window.innerWidth < 800) {
+      const selector = (
+        { 4: '#calc', 5: '.gaps', 12: '.keeper details' } as Record<
+          number,
+          string
+        >
+      )[tour]
+      if (selector) document.querySelector(selector)?.scrollIntoView()
+    }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [tour, blocked, page])

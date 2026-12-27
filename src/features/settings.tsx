@@ -18,12 +18,13 @@ export function Settings({ page, clear }: { page: string; clear: () => void }) {
               <section key={name}>
                 <h3>{name}</h3>
                 <p>
-                  {age} · {job} · {city}
+                  {age} · {t(job)} · {city}
                 </p>
                 <strong>{money(v[0])}</strong>
                 <p>
                   {money(b.budget)} {t('budget|बजट')} ·{' '}
-                  {runway(v[2], v[1]) ?? '—'} {t('months|महीने')}
+                  {runway(v[2], v[1] - b.other)?.toFixed(2) ?? '—'}{' '}
+                  {t('months|महीने')}
                 </p>
                 <button
                   className="primary"
@@ -94,7 +95,7 @@ export function Settings({ page, clear }: { page: string; clear: () => void }) {
           )}
           <p>
             {t(
-              'Runway is savings divided by monthly essentials. Premium is the price of cover.|बचत को मासिक खर्च से भाग देने पर अवधि मिलती है। प्रीमियम बीमा की कीमत है।',
+              'Runway is savings divided by the monthly shortfall. Premium is the price of cover.|बचत को मासिक कमी से भाग देने पर अवधि मिलती है। प्रीमियम बीमा की कीमत है।',
             )}
           </p>
           <Link to="start" kind="outline">

@@ -1,29 +1,29 @@
 export const profiles = [
   [
     'Aarav Mishra',
-    'Graduate Engineer',
+    'Salaried first earner|पहली नौकरी',
     'New Delhi',
     23,
     30000,
-    15000,
-    60000,
+    20000,
+    40000,
     800,
     1000000,
   ],
   [
     'Diya Mishra',
-    'Design Trainee',
+    'College student|कॉलेज विद्यार्थी',
     'Jaipur',
     21,
-    18000,
-    12000,
+    0,
+    6000,
     18000,
     400,
     500000,
   ],
   [
     'Kabir Mishra',
-    'Software Engineer',
+    'Freelance designer|फ्रीलांस डिज़ाइनर',
     'Pune',
     29,
     65000,
@@ -70,7 +70,29 @@ export function economics([
     retained: (pairs * retained) / 200,
   }
 }
+export const examples = [
+  'Try keeping rent and groceries in the budget while your first salary is paused.|पहली तनख्वाह रुकने पर किराया और राशन बजट में रखें।',
+  'No salary or dependants needed. Try your own travel and study costs before your first job.|वेतन या आश्रित ज़रूरी नहीं। पहली नौकरी से पहले यात्रा और पढ़ाई का खर्च देखें।',
+  'Try a gap between projects. Count only steady household income while invoices are pending.|दो कामों के बीच भुगतान की प्रतीक्षा में सिर्फ घर की नियमित आय गिनें।',
+]
+export function daysLeft(savings: number, expense: number, other = 0) {
+  if (
+    ![savings, expense, other].every((x) => Number.isSafeInteger(x) && x >= 0)
+  )
+    return null
+  return expense <= other
+    ? Infinity
+    : Math.floor((savings * 30) / (expense - other))
+}
+export type Card = {
+  location: number
+  nominee: boolean
+  reference: boolean
+  reminder: boolean
+  hi: boolean
+}
 export type Invite = {
+  card?: Card
   member: number
   hi: boolean
   policy: boolean

@@ -7,163 +7,305 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { useApp, patch, money, go } from '../store'
-import { runway, projection, plans } from '../core/model'
+import { daysLeft, examples, runway, projection, plans } from '../core/model'
 import { Field, Link, Check, Title, actions } from '../ui'
 
+export function Dots({ days, used = 0 }: { days: number; used?: number }) {
+  const count = Math.min(days, 90)
+  return (
+    <div className="dots" aria-hidden="true">
+      {Array.from({ length: count }, (_, j) => (
+        <i key={j} className={j < (count * used) / days ? 'spent' : ''} />
+      ))}
+    </div>
+  )
+}
 export function Runway() {
-  const { a, t } = useApp(),
+  const { a, t, p, index } = useApp(),
     v = a.values,
     [, expense, savings, debt, cover, , years, rate] = v,
-    n = runway(savings, expense),
-    total = projection(expense, years, rate)
+    total = projection(expense, years, rate),
+    gap = Math.max(0, expense - a.other),
+    n = runway(savings, gap),
+    days = daysLeft(savings, expense, a.other)
+  const [elapsed, move] = useState(0)
+  const [invalid, mark] = useState<Record<number, boolean>>({})
+  const valid = !Object.values(invalid).some(Boolean) && days !== null
+  const day = Math.min(elapsed, days ?? 0)
   const data = Array.from(
     { length: Math.min(Math.ceil(n ?? 5), 24) + 1 },
-    (_, month) => ({ month, balance: Math.max(0, savings - month * expense) }),
+    (_, month) => ({ month, balance: Math.max(0, savings - month * gap) }),
   )
   return (
     <>
       <Title
-        title="Samjho · Family runway|समझो · परिवार का खर्च"
-        sub="How long would your savings last without a salary?|वेतन के बिना बचत कितने दिन चलेगी?"
+        title="Pause My Salary|मेरा वेतन रोकें"
+        sub="If your salary stopped, how long could your family manage its essential expenses?|वेतन रुक जाए तो परिवार कितने दिन ज़रूरी खर्च चला सकता है?"
       />
-      <section id="salary" className="notice">
-        <h3>
-          <BriefcaseBusiness />
-          {t(
-            'First salary invitation · Demo employer|पहली तनख्वाह का निमंत्रण · काल्पनिक कंपनी',
-          )}
-        </h3>
-        <p>
-          {t(
-            'Your first salary is in. Explore protection privately. Your employer receives no answers.|पहली तनख्वाह मिली है। विकल्प देखें। कंपनी को कोई जवाब नहीं मिलेगा।',
-          )}
-        </p>
-        <button
-          className="primary"
-          disabled={a.started}
-          onClick={() => patch({ started: true }, 'Exploration started|खोज शुरू')}
-        >
-          {t(
-            a.started
-              ? 'Exploration started|खोज शुरू'
-              : 'Start exploring|खोज शुरू करें',
-          )}
-        </button>
-      </section>
       <div className="two">
         <section>
-          {[
-            'Monthly income (₹)|मासिक आय',
-            'Essential expenses / month (₹)|मासिक ज़रूरी खर्च',
-            'Liquid savings (₹)|उपलब्ध बचत',
-            'Liabilities (₹)|बकाया ऋण',
-            'Existing life cover (₹)|वर्तमान बीमा',
-            'Dependants|आश्रित',
-            'Support years|सहायता वर्ष',
-            'Expense inflation (%)|महंगाई (%)',
-          ].map((l, i) => (
-            <Field
-              key={i}
-              label={t(l)}
-              min={i === 6 ? 1 : 0}
-              max={
-                [500000, 500000, 10000000, 50000000, 100000000, 20, 50, 20][i]
-              }
-              value={v[i]}
-              onChange={(num) =>
-                patch({ values: v.map((x, j) => (i === j ? num : x)) })
-              }
-            />
-          ))}
-        </section>
-        <section id="calc">
-          <h2>
-            {money(savings)} ÷ {money(expense)} ={' '}
-            {n === null ? '—' : +n.toFixed(2) + ' ' + t('months|महीने')}
-          </h2>
-          <p>
-            {n === null
-              ? t(
-                  'Enter nonzero expenses to estimate runway.|खर्च शून्य से अधिक भरें।',
-                )
-              : n === 4
-                ? t(
-                    'Your current savings could support your family for approximately four months at its current essential spending level.|मौजूदा ज़रूरी खर्च पर आपकी बचत लगभग चार महीने चलेगी।',
-                  )
-                : t(
-                    'Savings only at constant essential spending. No payout assumed.|सिर्फ बचत और स्थिर खर्च। बीमा राशि शामिल नहीं।',
-                  )}
-          </p>
+          <h3>
+            {p[0]} · {t(p[1])}
+          </h3>
           <small>
             {t(
-              'Remaining savings by month · First 24 months at most|महीने अनुसार बचत · अधिकतम 24 महीने',
+              'Fictional amounts only · Use whole rupees|केवल काल्पनिक रकम · पूरे रुपये',
             )}
           </small>
-          <AreaChart
-            responsive
-            style={{ width: '100%', height: 210 }}
-            data={data}
-          >
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="month" />
-            <YAxis width={69} tickFormatter={(x) => money(x)} />
-            <Tooltip formatter={(x) => money(Number(x))} />
-            <Area
-              dataKey="balance"
-              name={t('Balance|शेष')}
-              stroke="#007dbb"
-              fill="#00a9e0"
-              strokeWidth={3}
-            />
-          </AreaChart>
-          {a.assist && (
-            <p>
+          {[
+            'Liquid savings (₹)|उपलब्ध बचत (₹)',
+            'Monthly essential family expenses (₹)|परिवार का मासिक ज़रूरी खर्च (₹)',
+            'Monthly income (optional) (₹)|मासिक आय (वैकल्पिक) (₹)',
+            'Other reliable household income / month (optional) (₹)|घर की अन्य नियमित मासिक आय (वैकल्पिक) (₹)',
+          ].map((label, i) => {
+            const key = [2, 1, 0, -1][i],
+              value = key < 0 ? a.other : v[key]
+            return (
+              <label className="amount" key={label}>
+                {t(label)}
+                <input
+                  type="number"
+                  min="0"
+                  max="100000000"
+                  required={i < 2}
+                  defaultValue={value || i < 2 ? value : ''}
+                  onChange={(e) => {
+                    const num = Number(e.target.value)
+                    mark({ ...invalid, [i]: !e.target.validity.valid })
+                    if (e.target.validity.valid) {
+                      move(0)
+                      patch(
+                        key < 0
+                          ? { other: num }
+                          : { values: v.map((x, j) => (j === key ? num : x)) },
+                      )
+                    }
+                  }}
+                />
+              </label>
+            )
+          })}
+          {!valid && (
+            <p role="alert">
               {t(
-                'Setu Assist · Try doubling savings. With unchanged expenses, runway doubles.|सेतु सहायक · समान खर्च पर बचत दोगुनी करने से अवधि दोगुनी होगी।',
+                'Enter savings and costs. Use whole amounts from 0 to 10,00,00,000.|बचत और खर्च भरें। 0 से 10,00,00,000 तक पूरे रुपये दें।',
               )}
             </p>
           )}
-          <details>
-            <summary>{t('Long-term needs scenario|लंबी अवधि का अनुमान')}</summary>
-            <p>
-              {t(
-                'Sum of 12 × monthly expenses × (1 + inflation)ⁱ for i from 0 to years − 1. No returns. Household spending already includes dependants.|हर साल 12 × खर्च × (1 + महंगाई) की घात वर्ष संख्या, शून्य से शुरू। कोई रिटर्न नहीं। आश्रितों का खर्च शामिल है।',
-              )}
-            </p>
-            {[
-              ['Projected expenses|कुल खर्च', total],
-              ['Liabilities|ऋण', debt],
-              [
-                'Resources · savings + assumed cover|बचत + अनुमानित बीमा',
-                savings + cover,
-              ],
-              [
-                'Gap · expenses + debt − resources, minimum 0|अंतर · खर्च + ऋण − संसाधन, न्यूनतम 0',
-                Math.max(0, total + debt - savings - cover),
-              ],
-            ].map(([k, x]) => (
-              <div key={k} className="item">
-                {t(String(k))}
-                <b>{money(+x)}</b>
-              </div>
-            ))}
-          </details>
-          <p>
-            {t(
-              'Educational estimates only. No financial advice or guaranteed benefit.|केवल शैक्षिक अनुमान। कोई सलाह या गारंटी नहीं।',
-            )}
-          </p>
           <button
-            className="primary"
+            className="pink"
+            disabled={!valid}
             onClick={() => {
-              patch({ started: true })
-              go('cover')
+              patch({ paused: true })
+              move(0)
             }}
           >
-            {t('Compare cover|तुलना करें')}
+            {t('Pause My Salary|मेरा वेतन रोकें')}
           </button>
+          <p>
+            {t(
+              'Your own income pauses. Only other reliable income offsets costs. Illustrative 30-day month, full days only.|अपनी आय रुकती है। सिर्फ अन्य नियमित आय से खर्च घटता है। उदाहरण में महीना 30 दिन का है। पूरे दिन गिने हैं।',
+            )}
+          </p>
+          <Link kind="text" to="profile">
+            {t('Change example|उदाहरण बदलें')}
+          </Link>
+        </section>
+        <section id="calc" aria-live="polite">
+          <div className="eyebrow">{t('Savings runway|बचत की अवधि')}</div>
+          {valid &&
+            days !== null &&
+            (n === null ? (
+              <h2>
+                {t(
+                  'No savings needed at these costs|इस खर्च के लिए बचत की ज़रूरत नहीं',
+                )}
+              </h2>
+            ) : (
+              <>
+                <strong className="days">
+                  {days - day} {t('days|दिन')}
+                </strong>
+                <h3>
+                  {money(savings)} ÷ {money(gap)} = {+n.toFixed(3)}{' '}
+                  {t('months|महीने')}
+                </h3>
+                {a.paused && (
+                  <>
+                    <Dots days={days} used={day} />
+                    <small>
+                      {days > 90
+                        ? t(
+                            '90 dots scaled to the full runway|पूरी अवधि के लिए 90 बिंदु',
+                          )
+                        : t('Each dot is one day|हर बिंदु एक दिन है')}
+                    </small>
+                    <label>
+                      {t('Day|दिन')} {day} ·{' '}
+                      {money(Math.max(0, savings - (gap * day) / 30))}{' '}
+                      {t('left|शेष')}
+                      <input
+                        type="range"
+                        min={0}
+                        max={days}
+                        value={day}
+                        onChange={(e) => move(+e.target.value)}
+                      />
+                    </label>
+                  </>
+                )}
+              </>
+            ))}
+          {a.assist && !a.assessment && (
+            <p>
+              Setu Assist · {t('Simulated|काल्पनिक')} · {t(examples[index])}
+            </p>
+          )}
+          <div className="buttons">
+            <Link to="sample">
+              {t('Explore a sample policy|नमूना पॉलिसी देखें')}
+            </Link>
+            <Link kind="outline" to="practice">
+              {t('Family Safety Drill|परिवार सुरक्षा अभ्यास')}
+            </Link>
+          </div>
         </section>
       </div>
+      {valid && (
+        <div className="two">
+          <section>
+            {!index && (
+              <section id="salary" className="notice">
+                <h3>
+                  <BriefcaseBusiness />
+                  {t(
+                    'First salary invitation · Demo employer|पहली तनख्वाह का निमंत्रण · काल्पनिक कंपनी',
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    'Your first salary is in. Explore protection privately. Your employer receives no answers.|पहली तनख्वाह मिली है। विकल्प देखें। कंपनी को कोई जवाब नहीं मिलेगा।',
+                  )}
+                </p>
+                <button
+                  className="primary"
+                  disabled={a.started}
+                  onClick={() =>
+                    patch({ started: true }, 'Exploration started|खोज शुरू')
+                  }
+                >
+                  {t(
+                    a.started
+                      ? 'Exploration started|खोज शुरू'
+                      : 'Start exploring|खोज शुरू करें',
+                  )}
+                </button>
+              </section>
+            )}
+            {[
+              'Monthly income (₹)|मासिक आय',
+              'Essential expenses / month (₹)|मासिक ज़रूरी खर्च',
+              'Liquid savings (₹)|उपलब्ध बचत',
+              'Liabilities (₹)|बकाया ऋण',
+              'Existing life cover (₹)|वर्तमान बीमा',
+              'Dependants|आश्रित',
+              'Support years|सहायता वर्ष',
+              'Expense inflation (%)|महंगाई (%)',
+            ].map(
+              (l, i) =>
+                i >= 3 && (
+                  <Field
+                    key={i}
+                    label={t(l)}
+                    min={i === 6 ? 1 : 0}
+                    max={
+                      [
+                        500000, 500000, 10000000, 50000000, 100000000, 20, 50,
+                        20,
+                      ][i]
+                    }
+                    value={v[i]}
+                    onChange={(num) =>
+                      patch({ values: v.map((x, j) => (i === j ? num : x)) })
+                    }
+                  />
+                ),
+            )}
+          </section>
+          <section>
+            <small>
+              {t(
+                'Remaining savings by month · First 24 months at most|महीने अनुसार बचत · अधिकतम 24 महीने',
+              )}
+            </small>
+            <AreaChart
+              responsive
+              style={{ width: '100%', height: 210 }}
+              data={data}
+            >
+              <CartesianGrid vertical={false} stroke="var(--line)" />
+              <XAxis dataKey="month" />
+              <YAxis width={69} tickFormatter={(x) => money(x)} />
+              <Tooltip formatter={(x) => money(Number(x))} />
+              <Area
+                dataKey="balance"
+                name={t('Balance|शेष')}
+                stroke="#007dbb"
+                fill="#00a9e0"
+                strokeWidth={3}
+              />
+            </AreaChart>
+            {a.assist && !a.assessment && gap > 0 && (
+              <p>
+                {t(
+                  'Setu Assist · Try doubling savings. With unchanged expenses, runway doubles.|सेतु सहायक · समान खर्च पर बचत दोगुनी करने से अवधि दोगुनी होगी।',
+                )}
+              </p>
+            )}
+            <details>
+              <summary>
+                {t('Long-term needs scenario|लंबी अवधि का अनुमान')}
+              </summary>
+              <p>
+                {t(
+                  'Sum of 12 × monthly expenses × (1 + inflation)ⁱ for i from 0 to years − 1. No returns. Household spending already includes dependants.|हर साल 12 × खर्च × (1 + महंगाई) की घात वर्ष संख्या, शून्य से शुरू। कोई रिटर्न नहीं। आश्रितों का खर्च शामिल है।',
+                )}
+              </p>
+              {[
+                ['Projected expenses|कुल खर्च', total],
+                ['Liabilities|ऋण', debt],
+                [
+                  'Resources · savings + assumed cover|बचत + अनुमानित बीमा',
+                  savings + cover,
+                ],
+                [
+                  'Gap · expenses + debt − resources, minimum 0|अंतर · खर्च + ऋण − संसाधन, न्यूनतम 0',
+                  Math.max(0, total + debt - savings - cover),
+                ],
+              ].map(([k, x]) => (
+                <div key={k} className="item">
+                  {t(String(k))}
+                  <b>{money(+x)}</b>
+                </div>
+              ))}
+            </details>
+            <p>
+              {t(
+                'Educational estimates only. No financial advice or guaranteed benefit.|केवल शैक्षिक अनुमान। कोई सलाह या गारंटी नहीं।',
+              )}
+            </p>
+            <button
+              className="primary"
+              onClick={() => {
+                patch({ started: true })
+                go('cover')
+              }}
+            >
+              {t('Compare cover|तुलना करें')}
+            </button>
+          </section>
+        </div>
+      )}
     </>
   )
 }
@@ -483,7 +625,7 @@ export function Start() {
   )
 }
 export function Track() {
-  const { a, t } = useApp()
+  const { a, t, index } = useApp()
   return (
     <>
       <Title
@@ -494,7 +636,9 @@ export function Track() {
         <h3>
           <CalendarClock />
           {t(
-            'Delayed salary · Today is 10 Dec 2026|वेतन देर से · आज 10 दिसम्बर 2026',
+            index
+              ? 'Household payment example · 10 Dec 2026|घर के भुगतान का उदाहरण · 10 दिसम्बर 2026'
+              : 'Delayed salary · Today is 10 Dec 2026|वेतन देर से · आज 10 दिसम्बर 2026',
           )}
         </h3>
         <div className="three dates">
@@ -503,8 +647,14 @@ export function Track() {
             <strong>₹600 · 15 Dec</strong>
           </div>
           <div>
-            {t('Salary expected in 10 days|10 दिन में वेतन')}
-            <strong>{money(a.values[0])} · 20 Dec</strong>
+            {t(
+              index
+                ? 'Household funds expected in 10 days|10 दिन में घर के पैसे आएँगे'
+                : 'Salary expected in 10 days|10 दिन में वेतन',
+            )}
+            <strong>
+              {index === 1 ? '₹600' : money(a.values[0])} · 20 Dec
+            </strong>
           </div>
           <div>
             {t('Timing gap|अंतर')}

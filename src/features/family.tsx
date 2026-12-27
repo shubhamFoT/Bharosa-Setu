@@ -1,3 +1,4 @@
+import { Reference } from './hissa'
 import { Practice, Plan, places } from './drill'
 import { useState } from 'react'
 import { ShieldCheck, Volume2, Users } from 'lucide-react'
@@ -90,7 +91,7 @@ export function Passport() {
     <>
       <Title
         title="Family Passport|परिवार पासपोर्ट"
-        sub="Prepare my family • Last review 12 Nov 2026|परिवार तैयार करें • पिछली समीक्षा 12 नवम्बर 2026"
+        sub="Fictional family plan|काल्पनिक परिवार योजना"
       />
       <div className="two">
         <div className="stack">
@@ -260,6 +261,16 @@ export function Family({ practice = false }: { practice?: boolean }) {
             .filter(Boolean)
             .join(' · ')}
         </b>
+        {i.card && (
+          <p>
+            HISSA CARD ·{' '}
+            {t('Proposed WhatsApp simulation|प्रस्तावित WhatsApp अभ्यास')}{' '}
+            {i.card.reference && t(' · Policy number| · पॉलिसी नंबर')}{' '}
+            {i.card.nominee && t(' · Nominee| · नॉमिनी')}{' '}
+            {i.card.location >= 0 && t(' · Location| · स्थान')}{' '}
+            {i.card.reminder && t(' · Annual reminder| · वार्षिक याद')}
+          </p>
+        )}
         <Check value={ok} change={agree}>
           {t(
             'As the recipient I agree to view these details and share practice progress with the policyholder.|मैं ये जानकारी देखने और अभ्यास की प्रगति पॉलिसीधारक से साझा करने के लिए सहमत हूँ।',
@@ -282,7 +293,11 @@ export function Family({ practice = false }: { practice?: boolean }) {
         </div>
       </section>
     )
-  if (practice) return <Practice family />
+  if (
+    practice &&
+    (!a.cardPractice || (i.card?.reference && i.card.location >= 0))
+  )
+    return <Practice family />
   return (
     <>
       <Title
@@ -290,7 +305,9 @@ export function Family({ practice = false }: { practice?: boolean }) {
         sub="Family Safety Drill · A voluntary exercise with a fictional case|परिवार सुरक्षा अभ्यास · एक काल्पनिक उदाहरण से साथ सीखें"
       />
       <div className="buttons">
-        <Link to="family-practice">{t('Start practice|अभ्यास शुरू करें')}</Link>
+        {!i.card && (
+          <Link to="family-practice">{t('Start practice|अभ्यास शुरू करें')}</Link>
+        )}
         <Link to="help" kind="outline">
           {t('Get help|मदद लें')}
         </Link>
@@ -322,6 +339,7 @@ export function Family({ practice = false }: { practice?: boolean }) {
           </button>
         )}
       </div>
+      {i.card && <Reference parent card={i.card} />}
       {a.owned && i.member === 0 && access(i, 'docs') && <Plan parent />}
       {access(i, 'policy') ? (
         <>

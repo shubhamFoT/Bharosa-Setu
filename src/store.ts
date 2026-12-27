@@ -6,7 +6,7 @@ import { profiles, type Invite } from './core/model'
 export function seed(index: number) {
   const [, , , , income, expense, savings, budget, cover] = profiles[index]
   return {
-    values: [income, expense, savings, 0, cover, 2, 10, 5],
+    values: [income, expense, savings, 0, cover, index === 1 ? 0 : 2, 10, 5],
     budget: Number(budget),
     plan: 1,
     owned: false,
@@ -14,10 +14,17 @@ export function seed(index: number) {
     confirmed: false,
     annual: [] as string[],
     annualDate: '',
+    successful: '',
+    other: 0,
+    paused: false,
+    requests: 0,
+    cardPractice: false,
     annualReminder: false,
     later: false,
     quote: false,
     arm: 1,
+    assigned: -1,
+    cardDraft: null as Invite['card'] | null,
     acceptedDrill: false,
     retries: 0,
     hints: 0,
@@ -45,13 +52,7 @@ export function seed(index: number) {
     helped: [] as number[],
     wrong: false,
     hint: false,
-    events: [
-      {
-        title: 'Family review completed|परिवार की समीक्षा पूरी',
-
-        time: '12 Nov 2026',
-      },
-    ],
+    events: [] as { title: string; time: string }[],
   }
 }
 export type Account = ReturnType<typeof seed>
@@ -79,11 +80,13 @@ export const defaults = (): State => ({
   dark: false,
   small: false,
   tour: -1,
-  pilot: [1000, 80, 100, 40000, 46000, 45, 55, 50000, 230, 30, 120, 30, 20],
+  pilot: [
+    1000, 80, 100, 40000, 46000, 45, 55, 50000, 230, 30, 120, 30, 20, 160,
+  ],
   actual: ['', ''],
   backup: null,
 })
-export function upgrade(raw: unknown): State {
+export function upgrade(raw: unknown, version = 0): State {
   const old = raw as State,
     source = old.backup ?? old
   return {
@@ -91,6 +94,10 @@ export function upgrade(raw: unknown): State {
     hi: source.hi,
     dark: old.dark,
     index: source.index,
+    small: old.small,
+    ...(version === 13
+      ? { pilot: [...source.pilot.slice(0, 13), 0], actual: source.actual }
+      : {}),
     accounts: profiles.map((_, i) => {
       const a = source.accounts[i],
         b = seed(i)
@@ -98,14 +105,32 @@ export function upgrade(raw: unknown): State {
       return {
         ...b,
         ...Object.fromEntries(Object.entries(a).filter(([k]) => k in b)),
-        events: a.events.map(({ title, time }) => ({ title, time })),
-        step: 0,
-        sessions: 0,
-        start: 0,
-        seconds: 0,
-        wrong: false,
-        hint: false,
-        helped: [],
+        ...(version === 13
+          ? {
+              annual: a.annual.slice(0, 6),
+              annualDate: '',
+              assessment: false,
+              step: a.assessment ? 0 : a.step,
+              sessions: a.sessions,
+              start: a.start,
+              seconds: a.seconds,
+              wrong: a.wrong,
+              hint: a.hint,
+              helped: a.helped,
+            }
+          : {}),
+        events: a.events
+          .filter((e) => e.time !== '12 Nov 2026')
+          .map(({ title, time }) => ({ title, time })),
+        ...(version !== 13 && {
+          step: 0,
+          sessions: 0,
+          start: 0,
+          seconds: 0,
+          wrong: false,
+          hint: false,
+          helped: [],
+        }),
       }
     }),
   }
@@ -113,8 +138,8 @@ export function upgrade(raw: unknown): State {
 export const useStore = create<State>()(
   persist(defaults, {
     name: 'bharosa-v1',
-    version: 13,
-    migrate: upgrade,
+    version: 14,
+    migrate: (raw, version) => upgrade(raw, version),
     storage: createJSONStorage(() => services.storage),
   }),
 )
@@ -156,12 +181,15 @@ export function invite(
   docs = true,
   money = false,
   days = 7,
+  card?: Invite['card'],
 ) {
   patch(
     {
       confirmed: false,
       later: false,
+      ...(current().cardPractice && { step: 0, cardPractice: false }),
       invite: {
+        card,
         member,
         hi,
         policy,

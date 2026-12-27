@@ -30,12 +30,21 @@ import { Dashboard } from './features/dashboard'
 import { Runway, Cover, Start, Track } from './features/protection'
 import { Passport, Family } from './features/family'
 import { Settings } from './features/settings'
-import { Practice, Annual, Invite, Plan, Sample } from './features/drill'
+import {
+  Claims,
+  Practice,
+  Annual,
+  Invite,
+  Plan,
+  Sample,
+} from './features/drill'
 import { Research } from './features/research'
 import { Pilot, Discovery } from './features/pilot'
 import { jump, Tour } from './tour'
+import '@fontsource-variable/noto-sans-devanagari'
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
+import { Hissa } from './features/hissa'
 function Brand() {
   return (
     <div className="brand">
@@ -99,11 +108,18 @@ export function App() {
   }
   const nav = [
     ['', modes[0], LayoutDashboard],
-    ['practice', 'Family Safety Drill|सुरक्षा अभ्यास', ClipboardCheck],
-    ['invite', 'Invite family|निमंत्रण', UsersRound],
-    ['annual', 'Annual Family Check|वार्षिक जाँच', FileHeart],
-    ['plan', 'Document plan|दस्तावेज़ योजना', BookOpenCheck],
+    [
+      'practice',
+      '01 TRY · Before buying|01 आज़माएँ · खरीद से पहले',
+      ClipboardCheck,
+    ],
+    ['hissa', '02 KEEP · After buying|02 सहेजें · खरीद के बाद', ShieldCheck],
+    ['annual', '03 REVISIT · Each year|03 दोहराएँ · हर साल', FileHeart],
     ['runway', actions[0], ShieldCheck],
+    ['invite', 'Invite family|निमंत्रण', UsersRound],
+
+    ['plan', 'Document plan|दस्तावेज़ योजना', BookOpenCheck],
+
     ['cover', 'Compare options|तुलना करें', BookOpenCheck],
     ['start', 'Pehla Kavach|पहला कवच', HeartHandshake],
     ['track', actions[1], CalendarClock],
@@ -130,15 +146,14 @@ export function App() {
       </div>
       {nav.map(([key, label, Icon], i) => (
         <div key={key}>
-          {[1, 5, 10].includes(i) && (
+          {[1, 4, 11].includes(i) && (
             <div className="group">
               {t(
                 (
                   {
-                    1: 'Family|परिवार',
-                    4: 'Retain|जारी रखें',
-                    5: 'Insurance|बीमा',
-                    10: 'Tools|सुविधाएँ',
+                    1: 'Family Safety Drill|परिवार सुरक्षा अभ्यास',
+                    4: 'Explore|जानें',
+                    11: 'Tools|सुविधाएँ',
                   } as Record<number, string>
                 )[i],
               )}
@@ -166,14 +181,18 @@ export function App() {
   const views: Record<string, React.ReactNode> = {
     '': <Dashboard start={() => jump(0)} />,
     annual: <Annual />,
+    hissa: <Hissa />,
+    print: <Hissa print />,
+    whatsapp: <Hissa message />,
     invite: <Invite />,
     plan: <Plan />,
     sample: <Sample />,
+    claims: <Claims />,
     research: <Research />,
     discovery: <Discovery />,
     quote: <Discovery quote />,
     'family-quote': <Discovery quote family />,
-    assessment: <Practice />,
+    assessment: a.assessment ? <Practice /> : <Pilot />,
     runway: <Runway />,
     cover: <Cover />,
     start: <Start />,
@@ -242,11 +261,17 @@ export function App() {
           )}
         </div>
       </header>
-      <main key={index + '-' + page}>
+      <main key={index + '-' + page + '-' + tour}>
         {views[page] ?? <Settings page={page} clear={clear} />}
         <footer>
+          <b>
+            {t(
+              'The Family Safety Drill never asks for OTPs or bank details.|परिवार सुरक्षा अभ्यास कभी ओटीपी या बैंक विवरण नहीं माँगता।',
+            )}
+          </b>
+          <br />
           {t(
-            'Independent competition prototype by Team Hope-Insured. All policies, personal information and transactions are simulated.|टीम होप-इंश्योर्ड का स्वतंत्र प्रतियोगिता नमूना। सभी पॉलिसी, निजी जानकारी और लेनदेन काल्पनिक हैं।',
+            'Independent student competition prototype by Team Hope-Insured. All policies, personal information and transactions are simulated.|टीम होप-इंश्योर्ड का स्वतंत्र प्रतियोगिता नमूना। सभी पॉलिसी, निजी जानकारी और लेनदेन काल्पनिक हैं।',
           )}
           <br />
           SBI Life IdeationX 3.0 · Smart Care concept · Faculty of Technology,
@@ -255,7 +280,7 @@ export function App() {
       </main>
       {!family && (
         <div className="bottom">
-          {[0, 1, 8, 9].map((i, j) => {
+          {[0, 1, 2, 3].map((i, j) => {
             const [key, , Icon] = nav[i]
             return (
               <button
@@ -264,14 +289,7 @@ export function App() {
                 onClick={() => go(key)}
               >
                 <Icon size={20} />
-                {t(
-                  [
-                    'Home|होम',
-                    'Drill|अभ्यास',
-                    'Premium|प्रीमियम',
-                    'Prepare|तैयारी',
-                  ][j],
-                )}
+                {t(['Home|होम', 'TRY|आज़माएँ', 'KEEP|सहेजें', 'REVISIT|दोहराएँ'][j])}
               </button>
             )
           })}

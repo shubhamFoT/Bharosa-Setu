@@ -136,3 +136,37 @@ it.each([45, 35])('avoids a misleading cost at %i percent', (rate) => {
   expect(result.saved).toBe(-100)
   expect(result.extra).toBe(rate - 45)
 })
+
+import { daysLeft } from '../src/core/model'
+it('uses 30-day months and only reliable continuing income', () => {
+  expect(daysLeft(40000, 20000)).toBe(60)
+  expect(daysLeft(60000, 20000)).toBe(90)
+  expect(daysLeft(40000, 40000)).toBe(30)
+  expect(daysLeft(40000, 40000, 20000)).toBe(60)
+  expect(daysLeft(1, 0)).toBe(Infinity)
+  expect(daysLeft(1, 100, 101)).toBe(Infinity)
+  expect(daysLeft(-1, 1)).toBeNull()
+  expect(daysLeft(1, NaN)).toBeNull()
+})
+it('preserves v13 progress while retiring the old repeat preference', () => {
+  begin()
+  advance(1)
+  patch({ annual: ['Yes', 'No', 'No', 'No', 'No', 'No', 'Yes'] })
+  const a = upgrade(useStore.getState(), 13).accounts[0]
+  expect(a.step).toBe(2)
+  expect(a.annual).toHaveLength(6)
+  expect(a.successful).toBe('')
+})
+it('issues identical coded follow-ups without hints', () => {
+  begin(true, 'Control')
+  const copy = current().code
+  begin(true, 'Intervention')
+  hint()
+  expect(current()).toMatchObject({ code: copy, hints: 0, hint: false })
+})
+import { allocatePairs } from '../src/features/pilot'
+it('balances the exploratory assignment', () => {
+  const assignments = allocatePairs()
+  expect(assignments.filter((x) => x === 1)).toHaveLength(100)
+  expect(assignments.filter((x) => x === 0)).toHaveLength(100)
+})

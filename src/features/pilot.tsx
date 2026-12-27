@@ -44,6 +44,22 @@ export function Discovery({
       {!quote && (
         <>
           <div className="buttons">
+            <button
+              className="outline"
+              onClick={() => {
+                const assigned =
+                  a.assigned < 0
+                    ? crypto.getRandomValues(new Uint8Array(1))[0] % 2
+                    : a.assigned
+                patch({ assigned, arm: assigned })
+              }}
+            >
+              {t(
+                a.assigned < 0
+                  ? 'Randomly assign demo profile|यादृच्छिक समूह चुनें'
+                  : 'Restore assignment|आवंटन वापस देखें',
+              )}
+            </button>
             {['Standard|सामान्य', 'Optional drill|वैकल्पिक अभ्यास'].map((x, i) => (
               <button
                 key={x}
@@ -117,8 +133,19 @@ const labels = [
   'Support cost per call ₹|कॉल खर्च',
   'Control calls|सामान्य कॉल',
   'Drill calls|अभ्यास कॉल',
+  'Drill completions|अभ्यास पूरे',
 ]
+export function allocatePairs() {
+  const arms = Array.from({ length: 200 }, (_, j) => Number(j >= 100))
+  for (let j = arms.length - 1; j > 0; j--) {
+    const k = Math.floor(Math.random() * (j + 1))
+    ;[arms[j], arms[k]] = [arms[k], arms[j]]
+  }
+  return arms
+}
 export function Pilot() {
+  const [arms, assign] = useState<number[]>([]),
+    [pair, select] = useState(1)
   const { t, pilot: v, accounts } = useApp(),
     [n, c, i, , , r, s, k, x, y, u, f, g] = v,
     m = metrics(v)
@@ -130,14 +157,13 @@ export function Pilot() {
     <>
       <Title
         title="Business decisions|कारोबारी निर्णय"
-        sub="90 days · Delhi & Jaipur · Simulation only • No measured results|90 दिन · दिल्ली और जयपुर · केवल अनुमान • वास्तविक परिणाम नहीं"
+        sub="Simulation only • No measured results|केवल अनुमान • वास्तविक परिणाम नहीं"
       />
       <div className="two">
         <section>
-          <div className="eyebrow">
-            A · {t('Customer acquisition|नए ग्राहक')}
-          </div>
-          <h2>{t('Quote requests in 7 days|7 दिन में कोट')}</h2>
+          <div className="eyebrow">A · {t('ACQUIRE|ACQUIRE · नए ग्राहक')}</div>
+          <small>{t('Simulation only|केवल अनुमान')}</small>
+          <h2>{t('Do more ask for a quote?|क्या अधिक लोग कोट माँगते हैं?')}</h2>
           <strong>
             {((100 * c) / n).toFixed(1)}% → {((100 * i) / n).toFixed(1)}%
           </strong>
@@ -153,23 +179,32 @@ export function Pilot() {
           <p>
             {c} / {n} → {i} / {n} ·{' '}
             {t(
-              'Unique requests / all assigned uninsured visitors|अनुरोध / सभी आवंटित आगंतुक',
+              'Unique quote requests within 7 days / all assigned participants. No sales implied.|7 दिन में कोट माँगने वाले / सभी आवंटित प्रतिभागी। बिक्री नहीं।',
             )}
           </p>
           <p>
             {t('Drill accepted|अभ्यास स्वीकार')} {x}/{n} ·{' '}
             {t('Applications|आवेदन')} {(c * y) / 100} → {(i * y) / 100}
           </p>
+          <p>
+            {t(
+              'Uninsured Gen Z students, first earners and gig workers. Random 1∶1 assignment. Same terms and prices, only intervention sees an optional drill.|बिना बीमा वाले विद्यार्थी, पहली नौकरी और गिग कर्मी। यादृच्छिक 1∶1 बाँट। समान शर्तें और कीमत, केवल एक समूह को अभ्यास प्रस्ताव।',
+            )}
+          </p>
+          <p>
+            {t('Drill completions|अभ्यास पूरे')} {v[13]}/{n}
+          </p>
           <Link to="discovery">{t('Compare discovery arms|दोनों समूह देखें')}</Link>
         </section>
         <section>
           <div className="eyebrow">
-            B · {t('Nominee preparedness|नॉमिनी तैयारी')}
+            B · {t('PREPARE|PREPARE · नॉमिनी तैयारी')}
           </div>
-          <h2>{t('Day 30 • Independent completion|दिन 30 • स्वतंत्र परिणाम')}</h2>
+          <small>{t('Simulation only|केवल अनुमान')}</small>
+          <h2>{t('Can they do it on day 30?|क्या वे दिन 30 पर कर पाएँगे?')}</h2>
           <small>
             {t(
-              '200 consenting pairs · Randomised 1∶1|200 सहमत जोड़े · यादृच्छिक 1∶1',
+              '200 consenting buyer–parent or nominee pairs · Randomised 1∶1|200 सहमत जोड़े · यादृच्छिक 1∶1',
             )}
           </small>
           <strong>
@@ -180,7 +215,12 @@ export function Pilot() {
           </span>
           <p>
             {t(
-              'Exploratory • 100 pairs per arm. Same coded policy, storage instructions and follow-up. Only intervention practises.|प्रारंभिक • 100 जोड़े प्रति समूह। समान प्रति, निर्देश और जाँच। अभ्यास एक समूह में।',
+              'Exploratory • 100 pairs per arm. Same coded policy, baseline, storage instructions and follow-up. Only intervention practises.|प्रारंभिक • 100 जोड़े प्रति समूह। समान प्रति, निर्देश और जाँच। अभ्यास एक समूह में।',
+            )}
+          </p>
+          <p>
+            {t(
+              'Success requires independent retrieval and practice claim initiation. Track correct number, time, errors and assistance requests. No hints in either test.|सफलता के लिए बिना मदद पॉलिसी खोजना और अभ्यास क्लेम शुरू करना है। सही नंबर, समय, गलतियाँ और मदद अनुरोध गिनें। दोनों परीक्षाओं में संकेत बंद।',
             )}
           </p>
           <small>
@@ -202,6 +242,43 @@ export function Pilot() {
           </div>
         </section>
       </div>
+      <details>
+        <summary>
+          {t(
+            'PREPARE · Simulate random assignment|PREPARE · यादृच्छिक आवंटन अभ्यास',
+          )}
+        </summary>
+        <section>
+          <p>
+            {t(
+              'Baseline for both arms · Store coded policy 6831 in Family folder / Documents. Use the copy to find the policy number and initiate a practice claim on day 30.|दोनों समूह · प्रति 6831 परिवार फोल्डर / दस्तावेज़ में रखें। दिन 30 पर नंबर खोजकर अभ्यास क्लेम शुरू करें।',
+            )}
+          </p>
+          <button className="outline" onClick={() => assign(allocatePairs())}>
+            {t('Shuffle 200 fictional pairs|200 काल्पनिक जोड़े बाँटें')}
+          </button>
+          {arms.length > 0 && (
+            <>
+              <Field
+                label={t('Pair|जोड़ा')}
+                value={pair}
+                min={1}
+                max={200}
+                onChange={select}
+              />
+              {arms[pair - 1] ? (
+                <Link to="practice">
+                  {t(
+                    'Intervention · Family Safety Drill|अभ्यास समूह · परिवार अभ्यास',
+                  )}
+                </Link>
+              ) : (
+                t('Control · Baseline only|नियंत्रण · केवल मूल जानकारी')
+              )}
+            </>
+          )}
+        </section>
+      </details>
       <div className="two">
         <section>
           <h3>{t('Operating costs|संचालन खर्च')}</h3>
@@ -282,6 +359,7 @@ export function Pilot() {
                   1000,
                   500,
                   500,
+                  x,
                 ][j]
               }
               value={v[j]}
@@ -290,6 +368,7 @@ export function Pilot() {
                 pilot[j] = num
                 for (const a of [1, 2, 8])
                   pilot[a] = Math.min(pilot[a], pilot[0])
+                pilot[13] = Math.min(pilot[13], pilot[8])
                 set({ pilot })
               }}
             />
@@ -317,6 +396,12 @@ export function Pilot() {
           {accounts.filter((a) => a.acceptedDrill).length} /{' '}
           {accounts.filter((a) => a.paid).length}
         </small>
+      </section>
+      <section>
+        <h3>{t('Proposed expansion|प्रस्तावित विस्तार')}</h3>
+        {t(
+          'SBI Life Smart Care · More Indian languages · Branch-supported family practice · Employer onboarding · College awareness programmes · Proposed official WhatsApp delivery|SBI Life Smart Care · अन्य भारतीय भाषाएँ · शाखा में अभ्यास · नौकरी की शुरुआत · कॉलेज जागरूकता · प्रस्तावित आधिकारिक WhatsApp',
+        )}
       </section>
       <Link to="research">
         {t('Anonymous parent feedback|गुमनाम प्रतिक्रिया')}

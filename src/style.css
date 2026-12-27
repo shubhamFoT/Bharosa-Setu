@@ -14,7 +14,7 @@
   font:
     15px/1.55 'Plus Jakarta Sans Variable',
     'Nirmala UI',
-    'Noto Sans Devanagari',
+    'Noto Sans Devanagari Variable',
     sans-serif;
 }
 .dark {
@@ -1130,4 +1130,232 @@ form label select {
 }
 .touring main > section:first-of-type {
   outline: 2px solid #00a9e0;
+}
+.feature {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 18px;
+}
+.feature .hero {
+  padding: 26px;
+}
+.feature .hero h2 {
+  color: #15296c;
+  max-width: 68%;
+  font-size: clamp(24px, 2vw, 32px);
+}
+.feature .hero img {
+  right: 0;
+  width: 35%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.days {
+  font-size: clamp(44px, 4vw, 64px);
+  line-height: 1.12;
+}
+.dots {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 6px;
+  max-width: 325px;
+  margin: 15px 0;
+}
+.dots i {
+  width: 100%;
+  max-width: 11px;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #00a9e0;
+}
+.dots i:nth-child(n + 31) {
+  background: var(--navy);
+}
+.dots i.spent {
+  background: var(--line);
+}
+.teaser {
+  padding: 20px 24px;
+}
+.teaser p {
+  margin: 8px 0;
+}
+.gapCard {
+  padding: 17px 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  color: #c40558;
+  justify-content: space-between;
+  text-align: left;
+  letter-spacing: 0.05em;
+  font-weight: 850;
+}
+.gapCard small {
+  letter-spacing: 0;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.gapCard:hover {
+  border-color: #00a9e0;
+}
+.dark .gapCard {
+  color: #ff91bb;
+}
+.dark .eyebrow {
+  color: var(--blue);
+}
+.dark .hero .eyebrow {
+  color: #1068a0;
+}
+.journey button {
+  justify-content: space-between;
+  text-align: left;
+  border-bottom: 4px solid #00a9e0;
+}
+.safety {
+  text-align: center;
+  color: var(--navy);
+}
+.amount {
+  display: block;
+  margin: 14px 0;
+}
+.amount input,
+.keeper select {
+  width: 100%;
+  display: block;
+  padding: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 8px;
+  margin: 5px 0;
+}
+.reference {
+  border-top: 6px solid #00a9e0;
+  max-width: 600px;
+}
+.reference h2 {
+  margin: 8px 0;
+  font-size: 32px;
+}
+.reference h3,
+.reference button,
+.keeper details {
+  margin-top: 18px;
+}
+.reference .item {
+  flex-wrap: wrap;
+}
+.keeper details[open] {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 12px;
+}
+.printSheet {
+  padding: 24px;
+  background: #abb6c6;
+  display: grid;
+  justify-content: center;
+}
+@media (max-width: 1050px) {
+  .feature {
+    grid-template-columns: 1fr;
+  }
+  .feature .hero h2 {
+    max-width: 63%;
+  }
+}
+@media (max-width: 600px) {
+  .feature .hero {
+    padding: 18px;
+  }
+  .feature .hero h2 {
+    max-width: none;
+    font-size: 22px;
+  }
+  .feature .hero p {
+    max-width: 65%;
+    font-size: 14px;
+  }
+  .feature .hero img {
+    width: 37%;
+  }
+  .gaps,
+  .journey {
+    gap: 9px;
+  }
+}
+@media print {
+  .shell:has(.reference)
+    :is(
+      header,
+      nav,
+      footer,
+      .guide,
+      .bottom,
+      .keeper > section:last-child,
+      main > div:not(.keeper),
+      main > button,
+      .reference button,
+      .reference label
+    ) {
+    display: none !important;
+  }
+  .shell:has(.reference) {
+    padding: 0;
+  }
+  .keeper {
+    display: block;
+  }
+  .reference {
+    break-inside: avoid;
+    background: white;
+    color: #15296c;
+    --navy: #15296c;
+    --muted: #263653;
+    --blue: #075898;
+  }
+}
+.keeper,
+.reference,
+.keeper summary {
+  overflow-wrap: anywhere;
+}
+.reference .item b {
+  text-align: right;
+}
+.keeper select {
+  max-width: 100%;
+}
+.keeper section {
+  min-width: 0;
+}
+.keeper .check {
+  white-space: normal;
+}
+.keeper summary {
+  display: block;
+  cursor: pointer;
+}
+.keeper summary::before {
+  content: '＋ ';
+}
+.keeper details[open] summary::before {
+  content: '− ';
+}
+.keeper label:not(.check),
+#calc label {
+  display: block;
+  margin: 12px 0;
+}
+#calc input {
+  display: block;
+  margin-top: 10px;
+}
+.keeper summary::before {
+  content: '+ ';
+}
+.days {
+  overflow-wrap: anywhere;
 }

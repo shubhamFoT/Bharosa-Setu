@@ -62,9 +62,10 @@ test('pilot separates actuals and safe economics', async ({ page }) => {
 })
 test('mobile navigation and both languages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await click(page, 'Premium')
+  await click(page, 'More')
+  await click(page, 'Keep cover on track')
   await click(page, 'Remind me on 14 Dec')
-  await click(page, 'Prepare')
+  await click(page, 'KEEP')
   await click(page, 'More')
   await click(page, 'Privacy & consent')
   await click(page, 'Home')
@@ -74,6 +75,8 @@ test('mobile navigation and both languages', async ({ page }) => {
   await click(page, 'Dark mode')
   for (const path of [
     'runway',
+    'hissa',
+    'whatsapp',
     'cover',
     'start',
     'track',
@@ -97,7 +100,7 @@ test('mobile navigation and both languages', async ({ page }) => {
   }
 })
 test('GitHub Pages subdirectory deep link and image', async ({ page }) => {
-  await click(page, 'Annual Family Check')
+  await click(page, '03 REVISIT · Each year')
   await page.reload()
   await expect(page.locator('main')).toContainText('Can the nominee')
   await click(page, 'My Dashboard')
@@ -112,9 +115,9 @@ test('GitHub Pages subdirectory deep link and image', async ({ page }) => {
 test('consented lead, payment and support remain distinct', async ({
   page,
 }) => {
-  await click(page, 'Explore cover')
+  await click(page, 'Pause My Salary')
   await click(page, 'Start exploring')
-  await expect(page.locator('#calc')).toContainText('4 months')
+  await expect(page.locator('#calc')).toContainText('2 months')
   await click(page, 'Compare cover')
   await click(page, 'Explore with Pehla Kavach')
   await expect(
@@ -162,7 +165,7 @@ test('standalone file opens without an HTTP server', async ({ browser }) => {
       .locator('img')
       .evaluate((img: HTMLImageElement) => img.naturalWidth),
   ).toBeGreaterThan(0)
-  await click(offline, 'Annual Family Check')
+  await click(offline, '03 REVISIT · Each year')
   await expect(offline.locator('main')).toContainText('Can the nominee')
   expect(remote).toEqual([])
   await offline.close()
@@ -182,7 +185,7 @@ test('guided journey', async ({ page }) => {
   await click(page, 'Previous')
   await click(page, 'Restart demo')
   for (let i = 0; i < 15; i++) {
-    if (i === 4) {
+    if (i === 7) {
       await page.getByRole('checkbox').check()
       await click(page, 'स्वीकार करें')
     }
@@ -256,7 +259,10 @@ test('competition captures and manual independent session', async ({
   await click(p, 'Start a practice session')
   await shot(p, '02_family_safety_drill')
   await route(p, 'annual')
-  await shot(p, '07_annual_family_check')
+  await p.screenshot({
+    path: 'docs/screenshots/07_annual_family_check.png',
+    fullPage: true,
+  })
   await route(p, 'pilot')
   await shot(p, '08_business_analytics')
   await route(p, '')
@@ -301,4 +307,117 @@ test('competition captures and manual independent session', async ({
       '</body>',
   )
   await p.screenshot({ path: 'docs/screenshots/11_comparison.png' })
+})
+test('TRY and Pause My Salary respond to inputs and retain valid amounts', async ({
+  page: p,
+}) => {
+  await click(p, '01 TRY · Before buying')
+  await p.locator('main').getByText('Pause My Salary', { exact: true }).click()
+  await shot(p, '12_pause_my_salary')
+  await p.locator('main .pink').first().click()
+  await expect(p.locator('#calc .dots i')).toHaveCount(60)
+  await shot(p, '13_sixty_days')
+  const savings = p.getByLabel('Liquid savings'),
+    costs = p.getByLabel('Monthly essential family expenses')
+  await savings.fill('60000')
+  await expect(p.locator('#calc')).toContainText('90 days')
+  await costs.fill('30000')
+  await expect(p.locator('#calc')).toContainText('60 days')
+  await costs.fill('0')
+  await expect(p.locator('#calc')).toContainText('No savings needed')
+  for (const v of ['', '-1']) {
+    await savings.fill(v)
+    await expect(p.getByRole('alert')).toBeVisible()
+    await expect(p.locator('#calc .days')).toHaveCount(0)
+  }
+  await p.reload()
+  await expect(savings).toHaveValue('60000')
+})
+test('KEEP print and consented local delivery, refusal, practice and withdrawal', async ({
+  page: p,
+}) => {
+  await click(p, '02 KEEP · After buying')
+  const card = p.locator('.keeper .reference')
+  await expect(card).toContainText('XXXX 1234')
+  await expect(card).toContainText('1800 267 9090')
+  await shot(p, '14_hissa_card')
+  await click(p, 'Print preview')
+  await expect(p.locator('.printSheet')).toContainText('Agreed family folder')
+  await p.emulateMedia({ media: 'print' })
+  await expect(p.locator('nav')).toBeHidden()
+  await expect(card).toBeVisible()
+  await p.emulateMedia({ media: 'screen' })
+  await click(p, 'Close print preview')
+  await p.getByLabel('Card language').selectOption('1')
+  await expect(card).toContainText('दस्तावेज़')
+  await p.getByLabel('Card language').selectOption('0')
+  await p.locator('summary').click()
+  await p.screenshot({
+    path: 'docs/screenshots/15_whatsapp_preview.png',
+    fullPage: true,
+  })
+  const sent: string[] = []
+  p.on('request', (r) => {
+    if (r.url().startsWith('http')) sent.push(r.url())
+  })
+  const deliver = p.getByRole('button', { name: 'Simulate delivery' })
+  await expect(deliver).toBeDisabled()
+  for (const accept of [false, true]) {
+    await p.getByLabel(/I opt in/).check()
+    await deliver.click()
+    await click(p, 'Open parent view')
+    await expect(p.locator('main')).not.toContainText('1234')
+    if (!accept) {
+      await click(p, 'Decline')
+      await expect(p.locator('main')).toContainText('No active')
+      await route(p, 'whatsapp')
+    }
+  }
+  await p.getByRole('checkbox').check()
+  await click(p, 'Accept invitation')
+  await click(p, 'Retrieve sample & practise')
+  await click(p, 'Life policy.pdf')
+  await click(p, '1234')
+  await click(p, 'Claims')
+  await p.getByLabel('Reference').fill('1234')
+  await click(p, 'Check reference')
+  await click(p, 'Start practice claim')
+  await expect(p.locator('main')).toContainText('Completed independently')
+  await route(p, 'hissa')
+  await click(p, 'Revoke access')
+  await route(p, 'family')
+  await expect(p.locator('main')).not.toContainText('1234')
+  expect(sent).toEqual([])
+})
+test('ACQUIRE and PREPARE presentation views', async ({ page: p }) => {
+  await click(p, 'Pilot Analytics')
+  for (const [id, title] of ['ACQUIRE', 'PREPARE'].entries()) {
+    const panel = p.locator('main section').filter({ hasText: title }).first()
+    await expect(panel).toBeVisible()
+    await panel.screenshot({
+      path: 'docs/screenshots/' + (16 + id) + '_' + title + '.png',
+    })
+  }
+})
+test('successful annual review records dates and reopens after changes', async ({
+  page: p,
+}) => {
+  await click(p, '03 REVISIT · Each year')
+  const rows = p.locator('.drill .item')
+  for (let j = 0; j < 7; j++)
+    await rows
+      .nth(j)
+      .getByRole('button', {
+        name: j === 0 || j === 6 ? 'Yes' : 'No',
+        exact: true,
+      })
+      .click()
+  await click(p, 'Save check')
+  await p.reload()
+  await expect(p.locator('main')).toContainText(
+    /Last successful check · \d{4}-/,
+  )
+  await expect(p.locator('main')).toContainText('Tasks requiring attention · 0')
+  await rows.nth(3).getByRole('button', { name: 'Yes' }).click()
+  await expect(p.locator('main')).toContainText('Tasks requiring attention · 1')
 })

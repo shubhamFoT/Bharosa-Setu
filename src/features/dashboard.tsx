@@ -1,3 +1,4 @@
+import { Dots } from './protection'
 import {
   Play,
   FolderOpen,
@@ -6,7 +7,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react'
-import { patch, useApp } from '../store'
+import { go, patch, useApp } from '../store'
 import { Link } from '../ui'
 import { status } from './drill'
 export function Dashboard({ start }: { start: () => void }) {
@@ -15,6 +16,9 @@ export function Dashboard({ start }: { start: () => void }) {
     <>
       <div className="row">
         <h1>
+          <small>
+            {t('Independent student prototype|स्वतंत्र छात्र नमूना')} · Hope-Insured
+          </small>
           {t('Namaste|नमस्ते')}, {p[0].split(' ')[0]}!
         </h1>
         <button className="outline" onClick={start}>
@@ -22,36 +26,111 @@ export function Dashboard({ start }: { start: () => void }) {
           {t('Start Guided Demo|गाइडेड डेमो शुरू करें')}
         </button>
       </div>
-      <section className="hero drillhero">
-        <div className="eyebrow">
-          <ShieldCheck size={19} />
-          {t('Family Safety Drill|परिवार सुरक्षा अभ्यास')}
-        </div>
-        <h2>
-          {t(
-            'Papa is the nominee. Could he find the policy and start a claim on his own?|पापा नॉमिनी हैं। क्या वे खुद पॉलिसी खोजकर क्लेम शुरू कर सकते हैं?',
-          )}
-        </h2>
-        <p>
-          {t(
-            'Practise together today so your parents can take the first step on their own.|आज साथ अभ्यास करें ताकि माता-पिता खुद पहला कदम उठा सकें।',
-          )}
-        </p>
-        <div className="buttons">
-          <Link kind="pink" to="practice">
+      <div className="feature">
+        <section className="hero drillhero">
+          <div className="eyebrow">
+            <ShieldCheck size={19} />
+            {t('Family Safety Drill|परिवार सुरक्षा अभ्यास')}
+          </div>
+          <h2>
+            {t("You've insured your family.|आपने परिवार का बीमा किया।")}
+            <br />
+            {t('But have you prepared them?|पर क्या उन्हें तैयार किया?')}
+          </h2>
+          <p>
             {t(
-              a.step > 0 && a.step < 6
-                ? 'Continue previous practice|अभ्यास जारी रखें'
-                : 'Start a practice session|अभ्यास शुरू करें',
+              "The first time a family learns how to claim shouldn't be the day they need to.|परिवार को क्लेम करना पहली बार उस दिन न सीखना पड़े जब उसकी ज़रूरत हो।",
             )}
+          </p>
+          <div className="buttons">
+            <Link kind="pink" to="practice">
+              {t(
+                a.step > 0 && a.step < 6
+                  ? 'Continue previous practice|अभ्यास जारी रखें'
+                  : 'Start a practice session|अभ्यास शुरू करें',
+              )}
+            </Link>
+          </div>
+          <div className="sky" />
+          <img alt="" src={import.meta.env.BASE_URL + 'family.png'} />
+        </section>
+        <section className="teaser">
+          <h3>{t('Pause My Salary|मेरा वेतन रोकें')}</h3>
+          <strong className="days">{t('60 days|60 दिन')}</strong>
+          <Dots days={60} />
+          <p>
+            {t(
+              'If your salary stopped, how long could your family manage its essential expenses?|वेतन रुक जाए तो परिवार कितने दिन ज़रूरी खर्च चला सकता है?',
+            )}
+          </p>
+          <small>
+            ₹40,000 ÷ ₹20,000 ·{' '}
+            {t('Example · 30-day months|उदाहरण · 30 दिन का महीना')}
+          </small>
+          <Link kind="cardlink" to="runway">
+            {t('Try the simulation|अभ्यास करें')}
           </Link>
-          <Link kind="outline" to="invite">
-            {t('Invite a family member|परिवार को बुलाएँ')}
+        </section>
+      </div>
+      <div className="three gaps">
+        {[
+          [
+            'NEVER TOLD|बताया नहीं',
+            'A family member may not know a policy exists.|परिवार को पॉलिसी का पता नहीं हो सकता।',
+            'invite',
+          ],
+          [
+            'NO NUMBER|नंबर नहीं',
+            'Where can they find the policy number to start a claim?|क्लेम शुरू करने का पॉलिसी नंबर कहाँ मिलेगा?',
+            'sample',
+          ],
+          [
+            'NEVER TRIED|आज़माया नहीं',
+            'Would the nominee know where to start a claim?|क्या नॉमिनी को क्लेम शुरू करना आता है?',
+            'practice',
+          ],
+        ].map(([title, sub, to]) => (
+          <button
+            className="gapCard"
+            key={to}
+            onClick={() => {
+              go(to === 'practice' ? 'claims' : to)
+            }}
+          >
+            <span>
+              {t(title)}
+              <small>{t(sub)}</small>
+            </span>
+            <ArrowRight size={17} />
+          </button>
+        ))}
+      </div>
+      <div className="three journey">
+        {[
+          '01 TRY — Before buying|01 आज़माएँ — खरीद से पहले',
+          '02 KEEP — After buying|02 सहेजें — खरीद के बाद',
+          '03 REVISIT — Each year|03 दोहराएँ — हर साल',
+        ].map((s, i) => (
+          <Link key={s} to={['runway', 'hissa', 'annual'][i]}>
+            <span>
+              {t(s)}
+              <br />
+              {t(
+                [
+                  'Pause My Salary|मेरा वेतन रोकें',
+                  'HISSA CARD',
+                  'Still works?|अब भी काम करता है?',
+                ][i],
+              )}
+            </span>
           </Link>
-        </div>
-        <div className="sky" />
-        <img alt="" src={import.meta.env.BASE_URL + 'family.png'} />
-      </section>
+        ))}
+      </div>
+      <b className="safety">
+        {t(
+          'The Family Safety Drill never asks for OTPs or bank details.|परिवार सुरक्षा अभ्यास कभी ओटीपी या बैंक विवरण नहीं माँगता।',
+        )}
+      </b>
       <div className="two">
         {[FolderOpen, ShieldCheck].map((Icon, i) => (
           <button
@@ -95,7 +174,7 @@ export function Dashboard({ start }: { start: () => void }) {
                     ? 'Document plan|दस्तावेज़ योजना'
                     : 'Sample policy|नमूना पॉलिसी',
                   'Family invitation|परिवार का निमंत्रण',
-                  'Annual Family Check|वार्षिक परिवार जाँच',
+                  'Still works?|अब भी काम करता है?',
                 ][i],
               )}
             </h3>
