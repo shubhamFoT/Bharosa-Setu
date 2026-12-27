@@ -13,7 +13,7 @@ function enhanceNav(nav) {
     if (!rows.length) return;
     let state = states.get(heading);
     if (!state) {
-      state = {open:false, active:null};
+      state = {open:true, active:null};
       states.set(heading,state);
       heading.setAttribute('role','button');
       heading.tabIndex = 0;
