@@ -1,3 +1,9 @@
+# V1.4 recovery
+
+The active working copy is restored-v1.3. It has a normal .git directory and an existing SSH origin. Use git status -sb and git remote -v before doing any recovery. For an isolated copy, run git clone -b main Bharosa-Setu-v1.4.bundle recovered-v1.4 from the release directory. The source ZIP excludes Git metadata and dependencies. The standalone at dist/Bharosa-Setu.html opens without installation. Keep these backups private.
+
+The instructions below describe the original V1.3 recovery only.
+
 # WSL recovery · V1.3
 
 The intended private repository is shubhamFoT/Bharosa-Setu. No writable original Git metadata or verified remote was available here. The five previous commits are ancestors of this local release. The original bundle and recovery/previous.html retain the earlier application.

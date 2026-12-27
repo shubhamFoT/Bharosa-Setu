@@ -20,3 +20,9 @@ To integrate later, replace local storage with an authenticated service and impl
 ## V1.3 state
 
 Zustand migrates bharosa-v1 to version 13. It copies compatible household fields and prior activity text, drops numeric awards and starts new task measurement without inferring ability from earlier answers. When an old tour backup exists, migration prefers it. Anonymous responses live in anonymous13, outside profiles and exports. Consent permits local storage and CSV. Comments use controlled phrases to avoid personal data. The scenario simulator does not write research observations.
+
+## V1.4 card and production requirements
+
+Storage version 14 retains compatible V1.3 progress and resets the obsolete seventh review response. The editable card draft is separate from the immutable selection made at sharing. One seven-day local grant replaces prior invitations. The parent can decline, stop, or disable reminder consent. A printed copy cannot be recalled. The WhatsApp preview has no delivery API, QR, recipient identifier or public policy link.
+
+Production would require insurer authorisation, authenticated owner and recipient accounts, verified role and policy binding, server-enforced field scopes, encrypted storage and transport, audit logs with retention limits, deletion and withdrawal handling, and independent accessibility and privacy review. Verify the issuer record on every authorised retrieval. Use approved messaging templates, a verified business account, explicit channel and reminder consents, verified delivery callbacks, duplicate suppression and opt-out enforcement. Keep notifications generic. Require sign-in for card retrieval and recheck expiry and revocation before every read or reminder. Formal nomination and claims remain insurer processes.

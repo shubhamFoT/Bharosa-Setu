@@ -1,6 +1,12 @@
-# Bharosa Setu 1.3 · Family Safety Drill
+# Bharosa Setu 1.4 · Family Safety Drill
 
-**Papa is the nominee. Could he find the policy and start a claim on his own?**
+**You've insured your family. But have you prepared them?**
+
+The first time a family learns how to claim shouldn't be the day they need to.
+
+[Open Bharosa Setu](https://shubhamfot.github.io/Bharosa-Setu/) · [Presentation map](PRESENTATION_ALIGNMENT.md) · [V1.4 changes](V1.4_CHANGELOG.md)
+
+**The Family Safety Drill never asks for OTPs or bank details.**
 
 Team Hope-Insured · Faculty of Technology, University of Delhi · SBI Life IdeationX 3.0
 
@@ -10,9 +16,9 @@ An independent Smart Care concept for first earners and parents. A voluntary dri
 
 [Mobile comparison for slides](docs/screenshots/11_comparison.png) · [90-second walkthrough](docs/DEMO_SCRIPT.md) · [Recovery](docs/WSL_RECOVERY.md) · [Verification](docs/VERIFICATION.md)
 
-1. Choose the exploration path. Invite Papa, change roles and let him accept, defer or decline. Practise with a sample file, identify and enter its reference and start a simulated claim.
-2. With existing cover, choose a storage location and have the nominee confirm independent retrieval. Keep logins private.
-3. Use Annual Family Check to revisit changes and practise again. The dashboard reports tasks and assistance without points.
+1. **TRY — Before buying**. Pause My Salary illustrates ₹40,000 ÷ ₹20,000 over two 30-day months. Try the student, salaried or freelance example. Skip straight to a fictional drill, invite a parent and let them accept, pause or decline. No income disclosure is required.
+2. **KEEP — After buying**. Preview or print a bilingual HISSA CARD, choose fields and simulate proposed official WhatsApp delivery with separate sender and recipient consent. Revoke on this device.
+3. **REVISIT — Each year**. Open Still works? to check the family’s access, review changed circumstances and repeat the drill.
 
 The insurance tools retain the calculator, employer invitation, protection comparison, Pehla Kavach, premium management and Family Passport. Pilot Analytics includes two separate simulated experiments and anonymous local feedback.
 
@@ -25,7 +31,7 @@ npm install
 npm run dev -- --host 127.0.0.1
 ~~~
 
-Open [the local dashboard](http://127.0.0.1:5173/#/). A static alternative is to run npm run build and open **dist/Bharosa-Setu.html** directly. File storage depends on the browser and is separate from localhost storage. Use a system font with Devanagari support.
+Open [the local dashboard](http://127.0.0.1:5173/#/). A static alternative is to run npm run build and open **dist/Bharosa-Setu.html** directly. File storage depends on the browser and is separate from localhost storage. The build includes Noto Sans Devanagari.
 
 ## Verification
 
@@ -44,7 +50,7 @@ Vitest covers calculations and state transitions. React Testing Library exercise
 
 React 19 and strict TypeScript use Zustand persistence, Tailwind, Lucide, Recharts and Framer Motion. The application uses React Router's HashRouter when installed. An offline hash adapter supports environments missing the package. Connected CI requires React Router after installation. Vite uses the GitHub repository name in Actions and relative asset paths locally.
 
-Verification runs for changes. Deployment requires an explicitly authorised manual workflow dispatch, an approved destination and Pages configured for GitHub Actions. Review visibility first. A private repository can still produce a publicly accessible site. No deployment is needed for judging.
+Verification runs for changes. Deployment requires an explicitly authorised manual workflow dispatch, an approved destination and Pages configured for GitHub Actions. Review visibility first. A private repository can still produce a publicly accessible site. Keep the private source and the public project path unchanged. Use dist/Bharosa-Setu.html as the offline fallback.
 
 ## Product and engineering notes
 

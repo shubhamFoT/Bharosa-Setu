@@ -1,15 +1,21 @@
-# 90-second Family Safety Drill
+# Competition walkthrough
 
-Use Start Guided Demo, Next and Previous or arrow keys. Escape or Skip demo restores the previous household. Restart repeats the story. Reset clears simulated progress. The guide reconstructs fictional checkpoints and never contributes trial observations.
+Choose Start Guided Demo. Use Next or the right arrow. Previous, Restart demo and Skip demo are available. Escape restores your original household.
 
-| Seconds | Show |
-| --- | --- |
-| 0–12 | Introduce Aarav. Papa is the nominee. Could he find the policy and start a claim on his own? |
-| 12–25 | Explain the voluntary fire-drill analogy. Open sample policy 4172 before any purchase. |
-| 25–38 | Invite Papa. Switch to Hindi. As Papa tick consent and choose स्वीकार करें. He can also pause or decline. |
-| 38–55 | Find जीवन पॉलिसी.pdf, identify 4172, choose क्लेम, enter 4172 and start practice. |
-| 55–65 | Show milestones, elapsed time and assistance. The walkthrough is assisted. A manual attempt can be independent. Show optional quote and exit. |
-| 65–78 | Agree on an issued-copy location. Review annual changes and repeat preference. |
-| 78–90 | Compare seven-day acquisition with independent day-30 preparedness. Both are simulations. |
+1. Read “You've insured your family. But have you prepared them?”
+2. Introduce Aarav, the fictional first earner.
+3. Open Pause My Salary.
+4. Compare ₹40,000 savings with ₹20,000 monthly essentials.
+5. Show two illustrative 30-day months. Move the slider to day 30 to leave ₹20,000.
+6. Point out Never Told, No Number and Never Tried.
+7. Introduce voluntary TRY with a fictional policy.
+8. Switch roles. The Hindi recipient must choose to participate. Check consent and select स्वीकार करें to continue. Honour refusal and exit if declined.
+9. Find जीवन पॉलिसी.pdf.
+10. Read 4172 on the practice copy.
+11. Show the guided Claims step and press the pink practice button. Nothing is filed.
+12. Show KEEP and the separate HISSA CARD example XXXX 1234.
+13. Preview proposed WhatsApp delivery. Sharing and annual reminders are optional.
+14. Open REVISIT and ask “Still works?” after changing phones or moving.
+15. Contrast ACQUIRE at seven days and exploratory PREPARE at day 30. Emphasise the simulated figures and finish.
 
-Use manual mode for an uninterrupted, timed attempt. The slide images show automated interactions with that mode.
+For an unassisted run, leave the tour and use the invitation or the separate assessment. No purchase or income disclosure is required.

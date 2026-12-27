@@ -1,3 +1,19 @@
+# V1.4 verification · 27 December 2026
+
+Tested a Linux working copy of the repository sources with Node 24, React Router installed and GITHUB_REPOSITORY set to shubhamFoT/Bharosa-Setu. The build includes the inline offline version.
+
+| Command | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm run test | 22 passed |
+| npm run build | Passed with the single large bundle warning |
+| npm run test:e2e | 22 Firefox checks passed |
+
+The browser suite intercepts production assets under the existing project path and separately opens the standalone file. Tests include consent, refusal, simulated delivery with no network requests, print media, parent retrieval, hints, annual dates, mobile widths and tour navigation. Screen review identified a missing Hindi font and a cramped card label. Both were fixed before final capture. Browser timing and assumed experiment counts are illustrative only.
+
+Historical evidence follows.
+
 # V1.3 verification · 26 December 2026
 
 Verified a copy of the updated sources using the cached dependency installation in Linux temporary storage. Node 24, npm 11, TypeScript strict mode. GITHUB_REPOSITORY was set to shubhamFoT/Bharosa-Setu for the nested build. This value exercises Vite path handling and does not establish remote access.
